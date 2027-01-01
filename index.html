@@ -340,7 +340,7 @@ footer.disc a{font-size:11px}
 <script>
 "use strict";
 /* ============================================================
- * CONFIGURATION (Paste your Google Client ID & Apps Script URL)
+ * CONFIGURATION (Updated & Synchronized with Code.gs)
  * ============================================================ */
 const GOOGLE_CLIENT_ID = "214129965377-de9p7snesgs3kr391vc4rbda7hilt51l.apps.googleusercontent.com";
 const EXTERNAL_API_URL = "https://script.google.com/macros/s/AKfycbyeew2K4q8Hdh-DwjJLglDWMucR0a1vsXd6n9wKeSH83uE-n5WjYant5dSg1F4YYfyvFg/exec";
@@ -636,7 +636,7 @@ async function reportOrEditQuestion(action, data){
 }
 function handleAuthKick(res){
   if(!res||res.success) return false;
-  if(["SESSION_KICKED","SESSION_INVALID","BLOCKED","EXPIRED","NOT_FOUND"].includes(res.code)){
+  if(["SESSION_KICKED","SESSION_INVALID","BLOCKED","EXPIRED","TIER_CHANGED","NOT_FOUND"].includes(res.code)){
     forceLogout(res.message||"Session expired. Please sign in again.");
     return true;
   }
@@ -1338,7 +1338,6 @@ document.addEventListener("click",async e=>{
         description: noteText || issueType,
         reportedBy: (session && session.email) ? session.email : "Anonymous Student"
       }).catch(() => ({success:false}));
-
       let mainRes = null;
       if((typeof google!=="undefined" && google.script && google.script.run) || EXTERNAL_API_URL.trim()){
         mainRes = await apiCall({action:"reportQuestion",email:session.email,sessionToken:session.sessionToken,qid:reportId,reason:issueType,note:noteText});
