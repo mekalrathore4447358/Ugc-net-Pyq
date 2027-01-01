@@ -1367,6 +1367,36 @@ document.addEventListener("change",e=>{
   renderWho(); startHeartbeat(); await loadInitial();
 })();
 </script>
+  <script>
+  // सुरक्षित रूप से बैकएंड से डेटा लाने का फंक्शन
+  async function connectToBackend() {
+    // यहाँ अपना Google Web App (EXEC) URL डालें
+    const scriptUrl = "https://script.google.com/macros/s/AKfycbyeew2K4q8Hdh-DwjJLglDWMucR0a1vsXd6n9wKeSH83uE-n5WjYant5dSg1F4YYfyvFg/exec";
+
+    try {
+      const response = await fetch(scriptUrl, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("सर्वर से जुड़ने में समस्या आई: " + response.status);
+      }
+
+      const data = await response.json();
+      console.log("डेटा सफलतापूर्वक प्राप्त हुआ:", data);
+
+      // यहाँ आप डेटा के अनुसार अपनी वेबसाइट का UI अपडेट कर सकते हैं
+    } catch (error) {
+      console.error("सुरक्षा/कनेक्शन त्रुटि:", error);
+    }
+  }
+
+  // पेज पूरी तरह लोड होते ही फंक्शन चलाएं
+  window.addEventListener("DOMContentLoaded", connectToBackend);
+</script>
 </body>
 </html>
 
