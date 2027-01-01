@@ -1,1976 +1,1373 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en" translate="no">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>UGC NET PYQ Test Platform</title>
-  <!-- Google Identity Services (Google Sign-In के लिए) -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --paid: #7c3aed;
-      --paid-bg: #f3e8ff;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
-
-    /* सुरक्षा: प्रिंट या Save-as-PDF को पूरी तरह ब्लॉक करना */
-    @media print {
-      html, body { display: none !important; visibility: hidden !important; }
-    }
-
-    .container { max-width: 980px; margin: 0 auto; padding: 14px; }
-    .hidden { display: none !important; }
-
-    /* टॉप हेडर */
-    .topbar {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-    }
-    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
-    .brand small { opacity: 0.85; font-size: 12px; }
-    .user-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .badge-free { background: #e0f2fe; color: #0369a1; }
-    .badge-paid { background: #fde047; color: #422006; }
-
-    /* कार्ड और बटन */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    }
-    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--text); }
-    .card h3 { margin: 0 0 8px; font-size: 14.5px; color: var(--text); }
-    label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin: 10px 0 4px; }
-    input[type="email"], input[type="text"], select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border: none;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--primary);
-      transition: opacity 0.15s, background 0.15s;
-    }
-    .btn:hover:not(:disabled) { background: var(--primary-dark); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-block { width: 100%; }
-    .btn-green { background: var(--green); }
-    .btn-green:hover:not(:disabled) { background: #166534; }
-    .btn-red { background: var(--red); }
-    .btn-red:hover:not(:disabled) { background: #991b1b; }
-    .btn-amber { background: var(--amber); }
-    .btn-amber:hover:not(:disabled) { background: #92400e; }
-    .btn-outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
-    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-
-    /* अलर्ट बॉक्स */
-    .alert {
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      white-space: pre-line;
-      display: none;
-    }
-    .alert.show { display: block; }
-    .alert.ok { background: var(--green-bg); color: #14532d; border: 1px solid #86efac; }
-    .alert.err { background: var(--red-bg); color: #7f1d1d; border: 1px solid #fca5a5; }
-    .alert.warn { background: var(--amber-bg); color: #78350f; border: 1px solid #fcd34d; }
-
-    /* लॉगिन कार्ड एवं Google Sign-In */
-    .login-wrap { max-width: 440px; margin: 32px auto; }
-    .login-hero { text-align: center; margin-bottom: 14px; }
-    .login-hero h1 { margin: 0 0 4px; font-size: 21px; color: #1e3a8a; }
-    .login-hero p { margin: 0; font-size: 13px; color: var(--muted); }
-    .boot-loader {
-      text-align: center;
-      padding: 22px 10px;
-      color: #1e3a8a;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .google-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 12px 0;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-    .security-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-      margin-top: 14px;
-    }
-    .pill {
-      font-size: 11px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: #475569;
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
-
-    /* कोटा बार */
-    .quota-bar-wrap {
-      background: #e2e8f0;
-      height: 9px;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .quota-bar-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.3s;
-    }
-
-    /* ग्रिड लेआउट */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    @media (max-width: 680px) {
-      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    }
-    .topics-box {
-      max-height: 210px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      background: #f8fafc;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 6px;
-    }
-    .topic-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .topic-item input { width: auto; margin: 0; }
-
-    /* क्विज़ एरिया + अपग्रेडेड एंटी-थेफ्ट प्रोटेक्शन */
-    .quiz-protected {
-      position: relative;
-      user-select: none;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      -webkit-touch-callout: none;
-    }
-    .watermark-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 5;
-      background-repeat: repeat;
-      background-position: 0 0;
-      opacity: 0.9;
-      border-radius: 12px;
-    }
-    .quiz-content { position: relative; z-index: 3; }
-    .quiz-layout { display: grid; grid-template-columns: 1fr 230px; gap: 14px; }
-    @media (max-width: 780px) {
-      .quiz-layout { grid-template-columns: 1fr; }
-    }
-    .q-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-    .q-text {
-      font-size: 15.5px;
-      line-height: 1.6;
-      font-weight: 600;
-      white-space: pre-line;
-      margin-bottom: 14px;
-    }
-    .opt-list { display: flex; flex-direction: column; gap: 9px; }
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 11px 13px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 9px;
-      background: #fff;
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.45;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      white-space: pre-line;
-    }
-    .opt-btn:hover { border-color: var(--primary); background: #eff6ff; }
-    .opt-btn.selected { border-color: var(--primary); background: #dbeafe; font-weight: 600; }
-    .opt-key {
-      min-width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: #0f172a;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .opt-btn.selected .opt-key { background: var(--primary); color: #fff; }
-    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .pal-btn {
-      padding: 7px 0;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #334155;
-    }
-    .pal-btn.current { border: 2px solid #0f172a; }
-    .pal-btn.ans { background: var(--green); color: #fff; border-color: var(--green); }
-    .pal-btn.rev { background: var(--amber); color: #fff; border-color: var(--amber); }
-
-    /* रिजल्ट व समीक्षा */
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-box b { font-size: 22px; display: block; }
-    .stat-box span { font-size: 12px; color: var(--muted); }
-    .review-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px;
-      margin-bottom: 10px;
-      background: #fff;
-    }
-    .review-card.is-right { border-left: 4px solid var(--green); }
-    .review-card.is-wrong { border-left: 4px solid var(--red); }
-    .review-card.is-skip { border-left: 4px solid #94a3b8; }
-    .review-card.is-pending { border-left: 4px solid var(--amber); }
-    .rev-opt { padding: 6px 9px; border-radius: 6px; margin-top: 5px; font-size: 13.5px; white-space: pre-line; }
-    .rev-opt.corr { background: var(--green-bg); color: #14532d; font-weight: 600; }
-    .rev-opt.wrong { background: var(--red-bg); color: #7f1d1d; font-weight: 600; }
-
-    /* प्रगति तालिका */
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; color: #334155; font-size: 12px; }
-
-    /* मोडल */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 14px;
-    }
-    .modal-box {
-      background: #fff;
-      border-radius: 12px;
-      max-width: 420px;
-      width: 100%;
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-    }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 14px; }
-    .muted { color: var(--muted); font-size: 12.5px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>UGC NET PYQ Test Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --m:#6e1930;--m2:#8f2442;--m-soft:#f5e6eb;--m-bd:#e2c2cd;
+  --bg:#f4f2f6;--card:#ffffff;--surf:#f8f6fa;--inp:#fafafc;--line:#dfd9e4;
+  --txt:#1f1b24;--mut:#5d5466;--hdr-sub:#f5dce4;
+  --g:#146c43;--g-bg:#e8f6ee;--g-bd:#9ed7b7;
+  --r:#b42318;--r-bg:#fdecea;--r-bd:#f1b8b3;
+  --v:#6941c6;--t:#0b6e63;--t-bg:#effaf7;--t-bd:#b3dfd5;
+  --w:#9a5b00;--w-bg:#fff8e6;--w-bd:#f3d68a;
+  --b-bg:#eef4ff;--b-txt:#1d4ed8;--b-bd:#c7d7fe;
+  --p-bg:#f4f0fb;--p-txt:#5925dc;--p-bd:#d9ccf2;
+  --track:#e6e0ec;--shadow:0 10px 28px rgba(31,27,36,.07);--qfs:16px
+}
+[data-theme="dark"]{
+  --m:#c94c6b;--m2:#df6a86;--m-soft:#351c24;--m-bd:#5c2e3c;
+  --bg:#121316;--card:#1b1d22;--surf:#23262d;--inp:#20232a;--line:#323640;
+  --txt:#eaecef;--mut:#a3aab8;--hdr-sub:#f4d6df;
+  --g:#34a853;--g-bg:#143020;--g-bd:#2a6b43;
+  --r:#f0655d;--r-bg:#381919;--r-bd:#7a3330;
+  --v:#9b72f2;--t:#2ec4b6;--t-bg:#122b29;--t-bd:#235c56;
+  --w:#f5b942;--w-bg:#332711;--w-bd:#6b501c;
+  --b-bg:#172540;--b-txt:#8ab4f8;--b-bd:#2d4a7c;
+  --p-bg:#261d3a;--p-txt:#c4a8ff;--p-bd:#4b3872;
+  --track:#2d313b;--shadow:0 12px 30px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-drag:none}
+body{
+  font:14.5px/1.55 'Plus Jakarta Sans','Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--txt);padding:0 10px 18px;
+  -webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-font-smoothing:antialiased
+}
+input,select,textarea{-webkit-user-select:text;-moz-user-select:text;user-select:text}
+.wrap{max-width:860px;margin:auto;position:relative;z-index:1}
+.hidden{display:none!important}
+#wm{position:fixed;inset:0;z-index:15;pointer-events:none;background-repeat:repeat}
+#shield{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:#121316f7;color:#fff;text-align:center;padding:24px;font-size:15px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;background:#1f1b24;color:#fff;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s}
+[data-theme="dark"] #toast{background:#eaecef;color:#121316}
+#toast.show{opacity:1}
+@media print{body{display:none!important}}
+header{
+  background:linear-gradient(135deg,#6e1930,#8f2442);color:#fff;
+  padding:10px 14px;border-radius:0 0 12px 12px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap
+}
+[data-theme="dark"] header{background:linear-gradient(135deg,#4f1324,#6e1c33);border-bottom:1px solid #5c2e3c}
+header h1{font-size:16.5px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+header .hsub{font-size:11.5px;color:var(--hdr-sub);line-height:1.25;display:block;margin-top:2px}
+.hright{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+#who{display:flex;align-items:center;gap:7px;text-align:right;font-size:11.5px;line-height:1.2}#who:empty{display:none}
+.hbtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:28px;padding:3px 9px;
+  border-radius:8px;background:#ffffff1f;border:1px solid #ffffff52;color:#fff;
+  font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap
+}
+.hbtn:hover{background:#ffffff30}
+.hbtn.active{background:#fff;color:#6e1930;border-color:#fff}
+.hbtn svg{width:13px;height:13px;flex-shrink:0}
+.fsctl{display:inline-flex;border:1px solid #ffffff52;border-radius:8px;overflow:hidden;background:#ffffff18}
+.fsctl button{
+  border:0;border-right:1px solid #ffffff38;border-radius:0;min-height:28px;
+  padding:2px 7px;font-size:11.5px;font-weight:700;background:transparent;color:#fff;cursor:pointer
+}
+.fsctl button:last-child{border-right:0}
+.fsctl button:hover:enabled{background:#ffffff2b}
+.fsctl button:disabled{opacity:.42;cursor:default}
+/* Subtle, attractive Hindi language-switch tip (placed outside header banner) */
+.lang-tip{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--m-bd);border-left:3.5px solid var(--m);
+  border-radius:10px;padding:8px 12px;margin-bottom:10px;
+  font-family:'Noto Sans Devanagari','Plus Jakarta Sans',sans-serif;
+  font-size:12.5px;line-height:1.45;color:var(--txt);text-align:center;
+  cursor:pointer;transition:background .15s,border-color .15s
+}
+.lang-tip:hover{background:var(--m-soft);border-color:var(--m2)}
+.lang-tip .lt-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--m-soft);color:var(--m);border:1px solid var(--m-bd);
+  border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:700;white-space:nowrap
+}
+.lang-tip b{color:var(--m);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px}
+h2{font-size:15.5px;margin-bottom:8px;letter-spacing:-.01em}
+h3{font-size:13px;margin:11px 0 5px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut)}
+button,input,select{font:inherit;border:1.5px solid var(--line);border-radius:9px;padding:7px 11px;background:var(--card);color:var(--txt)}
+input,select{width:100%;margin:3px 0 8px;background:var(--inp);font-weight:400;font-size:13.5px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--m);box-shadow:0 0 0 3px var(--m-soft);outline:none}
+button{cursor:pointer;font-weight:600;min-height:36px;background:var(--surf);transition:border-color .12s,background .12s,transform .08s}
+button:hover:enabled{border-color:var(--m2)}button:disabled{opacity:.42;cursor:default}
+.p,.tabs .p{background:var(--m);color:#fff;border-color:var(--m)}
+[data-theme="dark"] .p,[data-theme="dark"] .tabs .p{background:#9e2a48;border-color:#9e2a48}
+.g{background:var(--g);color:#fff;border-color:var(--g)}
+[data-theme="dark"] .g{background:#1f7a44;border-color:#1f7a44}
+.full{width:100%;margin-top:8px}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--line);padding:3px;border-radius:10px;margin-bottom:10px}
+.tabs button{flex:1;border-color:transparent;background:transparent;color:var(--mut);font-size:13px;min-height:34px;padding:4px 8px}
+.tabs .p{color:#fff}
+.plan-box{
+  background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--m);
+  border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.5
+}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.plan-head strong{font-size:13px;color:var(--txt)}
+.plan-steps{margin:5px 0 0 16px;color:var(--txt)}
+.plan-steps li{margin-bottom:3px}
+.plan-toggle{background:none;border:0;padding:0;min-height:0;color:var(--m);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer}
+.qbar{height:7px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:6px}
+.qbar i{display:block;height:100%;background:var(--m);transition:width .25s}
+.alert{padding:9px 11px;border-radius:9px;font-size:12.5px;margin-bottom:10px;white-space:pre-line}
+.alert.ok{background:var(--g-bg);color:var(--g);border:1px solid var(--g-bd)}
+.alert.err{background:var(--r-bg);color:var(--r);border:1px solid var(--r-bd)}
+.alert.warn{background:var(--w-bg);color:var(--w);border:1px solid var(--w-bd)}
+.tag{display:inline-flex;align-items:center;background:var(--m-soft);color:var(--m);border:1px solid var(--m-bd);border-radius:99px;padding:1px 9px;font-size:11.5px;font-weight:700;line-height:1.45;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag.topic{white-space:normal;line-height:1.3;padding:2px 9px}
+.tag.dark{background:var(--m);color:#fff;border-color:var(--m)}
+[data-theme="dark"] .tag.dark{background:#9e2a48;border-color:#9e2a48}
+.tag.type{background:var(--b-bg);color:var(--b-txt);border-color:var(--b-bd)}
+.tag.type.match{background:var(--p-bg);color:var(--p-txt);border-color:var(--p-bd)}
+.tag.type.chrono{background:var(--w-bg);color:var(--w);border-color:var(--w-bd)}
+.tag.type.ar,.tag.type.stmt{background:var(--t-bg);color:var(--t);border-color:var(--t-bd)}
+.tag.exam{background:var(--surf);color:var(--txt);border-color:var(--line)}
+.tag.na{background:var(--w-bg);color:var(--w);border-color:var(--w-bd)}
+.tag.okt{background:var(--g-bg);color:var(--g);border-color:var(--g-bd)}
+.tag.not{background:var(--r-bg);color:var(--r);border-color:var(--r-bd)}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.qhead-l,.qhead-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qhead-r{margin-left:auto}
+.pct-ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--m) calc(var(--v)*1%),var(--track) 0);flex-shrink:0}
+.pct-ico span{width:24px;height:24px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:9px;font-weight:700;color:var(--m);line-height:1}
+#time{font-size:13px;color:var(--m);white-space:nowrap}
+.bar{height:5px;background:var(--track);border-radius:99px;overflow:hidden;margin:3px 0 8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--m),var(--m2));border-radius:99px;transition:width .2s}
+.meta-top{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:7px}
+.qbody{margin:4px 0 10px;font-size:var(--qfs);line-height:1.65}
+.q-intro{font-weight:600;margin-bottom:7px;white-space:pre-line;word-break:break-word}
+.q-foot{font-size:.88em;color:var(--mut);font-weight:600;margin-top:6px}
+.verse{border-left:3.5px solid var(--m2);background:var(--surf);padding:8px 11px;border-radius:0 9px 9px 0;margin:6px 0 8px;line-height:1.78;word-break:break-word;font-size:1em}
+.pair-box{border-left:4px solid var(--m);background:var(--m-soft);border-radius:0 9px 9px 0;padding:8px 10px;margin-bottom:6px;word-break:break-word;font-size:1em}
+.pair-box.b2{border-left-color:var(--t);background:var(--t-bg)}
+.pair-box.s-ok{background:var(--g-bg);border-left-color:var(--g)}
+.pair-box.s-no{background:var(--r-bg);border-left-color:var(--r);opacity:.88}
+.pair-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px}
+.pair-lbl{font-size:.82em;font-weight:700;color:var(--m)}
+.pair-box.b2 .pair-lbl{color:var(--t)}
+.stmt-list{display:flex;flex-direction:column;gap:5px;margin:5px 0}
+.stmt-row{display:flex;align-items:flex-start;gap:8px;background:var(--surf);border:1px solid var(--line);border-radius:9px;padding:7px 9px;word-break:break-word;font-size:1em}
+.stmt-row.s-ok{background:var(--g-bg);border-color:var(--g-bd)}
+.stmt-row.s-no{background:var(--r-bg);border-color:var(--r-bd);opacity:.88}
+.stmt-k{min-width:26px;height:24px;padding:0 6px;border-radius:6px;background:var(--m);color:#fff;font-size:.78em;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+[data-theme="dark"] .stmt-k{background:#9e2a48}
+.stmt-row.chrono .stmt-k{background:#a15c00}
+[data-theme="dark"] .stmt-row.chrono .stmt-k{background:#8c5308}
+.stmt-txt{flex:1;min-width:0;line-height:1.55}
+.s-chk{width:26px;height:24px;min-height:24px;padding:0;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:12px;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.stmt-row.s-ok .s-chk,.pair-box.s-ok .s-chk{background:var(--g);border-color:var(--g);color:#fff}
+.stmt-row.s-no .s-chk,.pair-box.s-no .s-chk{background:var(--r);border-color:var(--r);color:#fff}
+.s-hint{font-size:11.5px;color:var(--mut);margin:1px 0 5px}
+.match-wrap{width:100%;overflow-x:auto;margin:6px 0}
+table.mtbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.94em;background:var(--card)}
+table.mtbl th{background:var(--m-soft);color:var(--m);border:1px solid var(--m-bd);padding:6px 7px;text-align:left;font-weight:700;width:50%;word-break:break-word}
+table.mtbl th.rcol{background:var(--t-bg);color:var(--t);border-color:var(--t-bd)}
+table.mtbl td{border:1px solid var(--line);padding:6px 7px;vertical-align:top;width:50%;overflow-wrap:anywhere;word-break:break-word;line-height:1.48}
+.mk{display:inline-block;min-width:22px;text-align:center;font-weight:700;font-size:.82em;border-radius:5px;padding:0 5px;margin-right:5px;background:var(--m-soft);color:var(--m)}
+.mk.r{background:var(--t-bg);color:var(--t)}
+.rn{font-size:.8em;color:var(--w);background:var(--w-bg);border:1px solid var(--w-bd);border-radius:4px;padding:0 4px;display:inline-block;margin:0 2px;font-weight:500}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;
+  margin-bottom:7px;font-weight:400;background:var(--card);border:1.5px solid var(--line);
+  border-radius:10px;padding:8px 10px;min-height:42px;
+  font-size:calc(var(--qfs) - 0.5px);line-height:1.55;color:var(--txt)
+}
+.opt-id{
+  width:28px;height:28px;flex-shrink:0;border-radius:7px;
+  background:var(--surf);border:1px solid var(--line);color:var(--m);
+  font-size:.82em;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px
+}
+.opt-body{flex:1;min-width:0;padding-top:1px;word-break:break-word}
+.opt.sel{border-color:var(--m);background:var(--m-soft)}
+.opt.sel .opt-id{background:var(--m);border-color:var(--m);color:#fff}
+[data-theme="dark"] .opt.sel .opt-id{background:#9e2a48;border-color:#9e2a48}
+.opt.ok{border-color:var(--g);background:var(--g-bg)}
+.opt.ok .opt-id{background:var(--g);border-color:var(--g);color:#fff}
+.opt.no{border-color:var(--r);background:var(--r-bg)}
+.opt.no .opt-id{background:var(--r);border-color:var(--r);color:#fff}
+.opt-pill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:.74em;font-weight:700;vertical-align:middle}
+.opt-pill.ok{background:var(--g);color:#fff}
+.opt-pill.mine{background:var(--m);color:#fff}
+.opt-pill.bad{background:var(--r);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pchip{background:var(--p-bg);border:1px solid var(--p-bd);color:var(--p-txt);border-radius:6px;padding:1px 7px;font-size:.86em;font-weight:700}
+.schip{background:var(--w-bg);border:1px solid var(--w-bd);color:var(--w);border-radius:6px;padding:1px 7px;font-size:.86em;font-weight:700}
+.sarr{color:var(--mut);font-weight:700;font-size:.85em}
+.kpill{display:inline-block;background:var(--m-soft);border:1px solid var(--m-bd);color:var(--m);border-radius:5px;padding:0 5px;font-weight:700;font-size:.88em;line-height:1.35}
+.list{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--inp);padding:4px}
+.list label{display:flex;gap:8px;padding:6px 9px;align-items:center;font-size:13.5px;color:var(--txt);font-weight:400;border-radius:7px;cursor:pointer;margin:0}
+.list label:hover{background:var(--surf)}.list input{width:16px;height:16px;margin:0;accent-color:var(--m);flex-shrink:0}
+.list b{margin-left:auto;background:var(--m-soft);color:var(--m);border-radius:99px;padding:0 8px;font-size:11.5px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.nav button{min-height:36px;padding:5px 8px;font-size:13px}
+.meta-bot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+.qid{font-size:11.5px;font-weight:700;color:var(--mut)}
+.pal{display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.pal button{width:34px;min-height:30px;padding:0;font-size:12px;border-radius:7px;background:var(--card)}
+.pal .seen{border-color:var(--r);color:var(--r)}.pal .done{background:var(--g);color:#fff;border-color:var(--g)}.pal .mark{background:var(--v);color:#fff;border-color:var(--v)}.pal .cur{outline:2.5px solid var(--m)}
+.legend{font-size:11.5px;color:var(--mut)}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;text-align:center;margin:8px 0}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:9px 6px;background:var(--surf);font-size:11.5px;color:var(--mut)}.stats b{display:block;font-size:20px;line-height:1.25;color:var(--m)}
+.rc{border-left:4px solid var(--line)}.rc.right{border-left-color:var(--g)}.rc.wrong{border-left-color:var(--r)}.rc.nokey{border-left-color:var(--w)}
+.rev-ans{font-size:calc(var(--qfs) - 2px);margin-top:6px;line-height:1.5}
+.peer{background:var(--surf);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin:6px 0;font-size:calc(var(--qfs) - 2.5px)}
+.scroll{overflow-x:auto}table.rtbl{width:100%;border-collapse:collapse;font-size:12.5px}table.rtbl td,table.rtbl th{border:1px solid var(--line);padding:6px 8px;text-align:left}table.rtbl th{background:var(--surf)}
+a{color:var(--m);font-weight:600}
+.dash{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ring{width:104px;height:104px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(var(--m) calc(var(--v)*1%),var(--track) 0)}
+.ring>div{width:80px;height:80px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;color:var(--mut)}.ring b{font-size:20px;color:var(--m)}
+.tiles{flex:1;min-width:200px;display:grid;gap:6px}.tiles div{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-radius:10px;background:var(--m-soft);border-left:4px solid var(--m);font-size:13px}.tiles b{order:2;font-size:18px;color:var(--m)}
+.chart{display:flex;gap:8px;align-items:flex-end;justify-content:space-around;text-align:center;font-size:11px}.chart i{display:block;width:24px;margin:auto;min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(var(--m2),var(--m))}.chart span{color:var(--mut)}
+.empty{margin-top:8px;padding:10px;text-align:center;border:1.5px dashed var(--line);border-radius:10px;color:var(--mut);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 10px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--m);font-size:12px;font-weight:600;text-decoration:none}
+.chip:hover{background:var(--m-soft);border-color:var(--m2)}.chip.warn{color:var(--mut)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+.hi{display:block;margin-top:4px;color:var(--m);font-size:.92em;font-weight:400}
+.rcontact{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--surf);border:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center}
+footer.disc{margin-top:10px;padding:8px 10px;border-top:1px solid var(--line);text-align:center;font-size:11px;line-height:1.5;color:var(--mut)}
+footer.disc .lnk{background:none;border:0;padding:0;min-height:0;color:var(--m);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;display:inline}
+footer.disc a{font-size:11px}
+.mwrap{position:fixed;inset:0;z-index:20;background:#000000a6;display:none;place-items:center;padding:12px}
+.mwrap>div{max-width:460px;width:100%;max-height:88vh;overflow-y:auto;margin:0}
+.tlist{margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.55;color:var(--txt)}
+.tlist li{margin-bottom:7px}
+/* Modern Redesigned Login Page */
+.login-shell{max-width:440px;margin:18px auto 14px}
+.login-card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:var(--shadow);margin-bottom:10px
+}
+.login-top-bar{height:5px;background:linear-gradient(90deg,#6e1930,#b03052,#6e1930)}
+.login-body{padding:22px 22px 18px}
+.login-badge{
+  width:48px;height:48px;border-radius:14px;margin:0 auto 10px;
+  background:var(--m-soft);border:1px solid var(--m-bd);color:var(--m);
+  display:grid;place-items:center
+}
+.login-title{text-align:center;font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.login-sub{text-align:center;font-size:12.5px;color:var(--mut);margin-bottom:16px;line-height:1.45}
+.login-card input{padding:10px 12px;border-radius:10px;font-size:14px;margin:4px 0 10px}
+.login-btn{
+  width:100%;min-height:42px;border-radius:10px;font-size:14px;font-weight:700;
+  background:linear-gradient(135deg,#6e1930,#8f2442);color:#fff;border:0;
+  box-shadow:0 4px 12px rgba(110,25,48,.22);margin-top:4px
+}
+.login-btn:hover:enabled{filter:brightness(1.06)}
+.login-btn.ok{background:linear-gradient(135deg,#146c43,#198754);box-shadow:0 4px 12px rgba(20,108,67,.22)}
+.gwrap{display:flex;flex-direction:column;align-items:center;margin-bottom:10px}
+.divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--mut);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.login-feats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
+  padding:12px 16px;background:var(--surf);border-top:1px solid var(--line);text-align:center
+}
+.lfeat{font-size:11px;line-height:1.35;color:var(--mut)}
+.lfeat strong{display:block;font-size:11.5px;color:var(--txt);margin-bottom:1px}
+@media(max-width:520px){
+  body{padding:0 6px 14px}
+  header{padding:8px 10px;margin-bottom:8px}
+  header h1{font-size:15px}
+  header .hsub{font-size:10.5px}
+  .card{padding:10px}
+  .login-body{padding:18px 15px 15px}
+  .login-feats{grid-template-columns:1fr;gap:5px;text-align:left}
+  .lfeat strong{display:inline;margin-right:4px}
+  .nav{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  table.mtbl td,table.mtbl th{padding:5px 6px;font-size:.9em}
+}
+</style>
 </head>
-<body>
-  <!-- ================= 1. सुरक्षित लॉगिन व्यू (Google Sign-In + Email OTP) ================= -->
-  <div id="view-login" class="container">
-    <div class="login-wrap">
-      <div class="card">
-        <div class="login-hero">
-          <h1>🎓 UGC NET PYQ टेस्ट प्लेटफ़ॉर्म</h1>
-          <p>सुरक्षित Google लॉगिन या ईमेल OTP से प्रवेश करें</p>
+<body class="notranslate" draggable="false">
+<div id="wm" aria-hidden="true"></div>
+<div id="shield" aria-hidden="true"><div id="shieldMsg">Content protection active.<br><small style="opacity:.78;font-weight:400">Copying, inspection &amp; screen capture are restricted.</small></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="wrap" draggable="false">
+  <header>
+    <div>
+      <h1 id="hdrTitle">UGC NET PYQ Test Series</h1>
+      <span class="hsub" id="hdrSub">Select Paper, Unit, Topic, Sub-Topic &amp; Year/Session to start</span>
+    </div>
+    <div class="hright">
+      <span class="fsctl" aria-label="Font size">
+        <button type="button" id="fsDec" data-a="fs" data-v="-1" title="Decrease text size">A−</button>
+        <button type="button" id="fsRes" data-a="fs" data-v="0" title="Reset text size">A</button>
+        <button type="button" id="fsInc" data-a="fs" data-v="1" title="Increase text size">A+</button>
+      </span>
+      <button type="button" id="themeBtn" class="hbtn" data-a="theme" aria-label="Toggle Night Mode" aria-pressed="false">
+        <span id="themeIco"></span><span id="themeLbl">Dark</span>
+      </button>
+      <button type="button" id="langBtn" class="hbtn" data-a="langToggle" aria-label="Switch Language">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="langLbl">हिं.</span>
+      </button>
+      <div id="who"></div>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <footer class="disc" id="discFoot"></footer>
+</div>
+<!-- Submit confirmation modal -->
+<div id="modal" class="mwrap"><div class="card" role="dialog" aria-modal="true"><p id="mtext" style="margin-bottom:10px;font-weight:600"></p><div class="row"><button id="mBack" data-a="close">Go back</button><button id="mSub" class="g" data-a="yes">Submit</button></div></div></div>
+<!-- Report modal -->
+<div id="rmodal" class="mwrap"><div class="card" role="dialog" aria-modal="true" aria-label="Report question">
+  <h2 id="rTitle">Report this question</h2>
+  <label><span id="rWhyLbl">Issue type</span><select id="rwhy"></select></label>
+  <label><span id="rNoteLbl">Details (optional)</span><input id="rnote" maxlength="300"></label>
+  <p id="rmsg" role="status" style="font-size:12.5px;margin-bottom:6px"></p>
+  <div class="row"><button id="rClose" data-a="rclose">Close</button><button class="p" id="rsend" data-a="rsend">Send report</button></div>
+</div></div>
+<!-- Terms & Disclaimer modal -->
+<div id="tmodal" class="mwrap"><div class="card" role="dialog" aria-modal="true" aria-label="Terms and Disclaimer">
+  <h2 id="tTitle">Terms, Disclaimer &amp; Content Protection</h2>
+  <ol class="tlist" id="tList"></ol>
+  <div class="row" style="justify-content:flex-end;margin-bottom:0"><button id="tClose" class="p" data-a="tclose">Close</button></div>
+</div></div>
+<script>
+"use strict";
+/* ============================================================
+ * CONFIGURATION (Paste your Google Client ID & Apps Script URL)
+ * ============================================================ */
+const GOOGLE_CLIENT_ID = "214129965377-de9p7snesgs3kr391vc4rbda7hilt51l.apps.googleusercontent.com";
+const EXTERNAL_API_URL = "https://script.google.com/macros/s/AKfycbyeew2K4q8Hdh-DwjJLglDWMucR0a1vsXd6n9wKeSH83uE-n5WjYant5dSg1F4YYfyvFg/exec";
+const QUESTION_PROCESSOR_API_URL = "https://script.google.com/macros/s/AKfycbyJT1ToifIjYiN03-B7KjcPCeZTVCHi-QiIAUNbFd9JVJd_6CBGZuJPb_GsATmD-1lQlw/exec";
+const STORAGE_KEY = "pyq_secure_session_v6";
+const CONTACT_EMAIL = "mekalrathore44@gmail.com";
+const WHATSAPP_NO = "7999721440";
+const $ = id => document.getElementById(id), app = $("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { if(v===null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const K = ["A","B","C","D"];
+const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+/* -------- Full Bilingual UI Dictionary (EN <-> HI) -------- */
+const I18N = {
+  en: {
+    hdrTitle:"UGC NET PYQ Test Series",
+    hdrSub:"Select Paper, Unit, Topic, Sub-Topic & Year/Session to start",
+    dark:"Dark", light:"Light", logout:"Logout", planSuffix:"PLAN",
+    loginTitle:"Welcome Back",
+    loginSub:"Sign in securely with Google or Email OTP to start practicing PYQs",
+    orOtp:"Or continue with Email OTP",
+    emailLbl:"Gmail / Email Address",
+    sendOtp:"Send 6-Digit OTP", sendingOtp:"Sending OTP…",
+    otpSentTo:"OTP sent to:", enterOtp:"Enter 6-Digit OTP",
+    verifyBtn:"Verify & Sign In", verifying:"Verifying…",
+    resendOtp:"Resend OTP", changeEmail:"Change Email",
+    f1t:"Single-Device", f1s:"Protected login",
+    f2t:"Free Plan", f2s:"20 Qs/Test • 80/Day",
+    f3t:"Paid Plan", f3s:"50 Qs/Test • Unlimited",
+    langTipHtml:'<span class="lt-badge">हिंदी सुविधा</span> पूरे पेज और प्रश्नों को <b>हिंदी</b> में देखने के लिए ऊपर <b>हिं.</b> बटन दबाएँ (या यहाँ टैप करें)',
+    loadingDash:"Loading dashboard…", retry:"Retry",
+    noQBank:"No questions available in the Question Bank yet.",
+    paidPlanHead:"Active Plan: Paid Access (Unlimited Daily)",
+    upToQs:"Up to {n} Qs / Test",
+    solvedToday:"Solved today:", noDailyLim:"(No daily limit)", validTill:"Valid till:",
+    freePlanHead:"Free Plan: {m} Qs/Test • Today: {u}/{d} (Left: {r})",
+    hideDet:"Hide details", upgDet:"Upgrade to 50 Qs (Unlimited/Day)",
+    upgStep1:`Contact via Email (<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>) or WhatsApp only: <strong>${WHATSAPP_NO}</strong> (No calls).`,
+    upgStep2:"Complete ₹100 maintenance contribution and share the receipt.",
+    upgStep3:"50 Qs/test + Unlimited daily access will be activated for 30 days on your email.",
+    perfDash:"Performance Dashboard", accuracy:"Accuracy",
+    testsTaken:"Tests taken", avgScore:"Average score", bestAcc:"Best accuracy",
+    recentTests:"Recent Tests", noTestsYet:"Take your first test to track your progress here.",
+    startNew:"Start a New Test", paper:"Paper", unit:"Unit",
+    yearOpt:"Year (Optional)", allYears:"All Years",
+    sessOpt:"Session (Optional)", allSess:"All Sessions",
+    selTopics:"Select Topics", selAll:"Select All", clrAll:"Clear All",
+    selSub:"Select Sub-Topics", allBtn:"All", clrBtn:"Clear",
+    numQs:"Number of Questions", qUnit:"Questions",
+    availInfo:"Available: {t} Qs • Limit: {m}/test",
+    dailyLimReached:"Daily Free Limit Reached (Resets 12 AM IST)",
+    startBtn:"Start Test ({n} Questions, {min} min)",
+    pickTopic:"Please select at least one topic.",
+    loadingQs:"Loading questions…", backDash:"Back to Dashboard", back:"Back",
+    noQFound:"No Questions Found", noQMatch:"No questions matched the selected filters.",
+    answered:"Answered", roughHint:"Rough mark: tap · to mark statements ✓ / ✗, then select an option below.",
+    prev:"Previous", clear:"Clear", mark:"Mark", unmark:"Unmark", next:"Next",
+    legAns:"Answered", legMark:"Marked", legSkip:"Skipped", submitTest:"Submit Test",
+    askSub:"You have answered {a} of {n} questions. Submit test now?",
+    goBack:"Go back", submit:"Submit", grading:"Grading & saving your test…",
+    analysis:"Test Analysis", timeLbl:"Time:", saved:"Saved",
+    sQs:"Questions", sRight:"Correct", sWrong:"Wrong", sSkip:"Skipped", sNa:"N/A", sAcc:"Accuracy",
+    topicPerf:"Topic-wise Performance", thTopic:"Topic", thTot:"Total", thCor:"Correct", thWrg:"Wrong", thStat:"Status",
+    good:"Good", revise:"Revise",
+    rContact:`Corrections or queries — Email: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> &nbsp;|&nbsp; WhatsApp Only: <strong>${WHATSAPP_NO}</strong> (No calls)`,
+    qReview:"Question-wise Review", fAll:"All", fWrong:"Wrong", fRight:"Correct", fSkip:"Skipped", fNa:"N/A",
+    yourAns:"Your Answer", correctBadge:"✓ Correct", corrAnsLbl:"Correct Answer:",
+    peerStat:"{p}% of attempts were correct ({n} attempts).",
+    searchG:"Search on Google", report:"Report",
+    rTitle:"Report this question", rWhy:"Issue type", rNote:"Details (optional)", rClose:"Close", rSend:"Send report",
+    rOpts:["Wrong Answer Key","Typo / Formatting Error","Incomplete Question","Wrong Topic / Year"],
+    rSending:"Sending…", rThanks:"Thank you. Your report has been submitted.", rErr:"Could not send. Try again.",
+    tTitle:"Terms, Disclaimer & Content Protection", tClose:"Close",
+    tItems:[
+      "<strong>Source &amp; Ownership:</strong> Previous Year Questions (PYQs) are compiled strictly for academic practice from publicly available UGC NET / NTA question papers.",
+      "<strong>Independent Platform:</strong> This is an independent practice tool with no official affiliation with UGC, NTA, or any government body.",
+      "<strong>Code &amp; Compilation Protection:</strong> Copying, scraping, redistributing, or commercially selling this compilation without written permission is strictly prohibited.",
+      "<strong>Access &amp; Limits:</strong> Free users can attempt up to 20 questions/test (80/day). Paid users get up to 50 questions/test with unlimited daily access for 30 days on a single Google account.",
+      "<strong>Accuracy Notice:</strong> Always verify final answers against official UGC NET / NTA answer keys.",
+      `<strong>Contact:</strong> Email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or WhatsApp only: <strong>${WHATSAPP_NO}</strong> (no phone calls).`
+    ],
+    footerHtml:`Educational practice only • Original PYQs compiled from public UGC NET / NTA sources; copying or selling this code/compilation without permission is prohibited. <button type="button" class="lnk" data-a="terms">Terms &amp; Disclaimer</button> &nbsp;|&nbsp; Contact: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> &nbsp;|&nbsp; WhatsApp Only: <strong>${WHATSAPP_NO}</strong> (No calls)`,
+    types:{match:"Match",koot:"Statements",chronology:"Chronology",assertion_reason:"Assertion–Reason",statements:"Statements",mcq:"MCQ"},
+    leaveConfirm:"Leave the active test and logout?", loggedOut:"You have been logged out."
+  },
+  hi: {
+    hdrTitle:"UGC NET PYQ टेस्ट सीरीज़",
+    hdrSub:"शुरू करने के लिए पेपर, यूनिट, टॉपिक, सब-टॉपिक और वर्ष चुनें",
+    dark:"डार्क", light:"लाइट", logout:"लॉगआउट", planSuffix:"प्लान",
+    loginTitle:"सुरक्षित लॉगिन",
+    loginSub:"PYQ अभ्यास शुरू करने के लिए Google या Email OTP से साइन इन करें",
+    orOtp:"या Email OTP से लॉगिन करें",
+    emailLbl:"जीमेल / ईमेल पता",
+    sendOtp:"6-अंकीय OTP भेजें", sendingOtp:"OTP भेजा जा रहा है…",
+    otpSentTo:"OTP इस ईमेल पर भेजा गया:", enterOtp:"6-अंकीय OTP दर्ज करें",
+    verifyBtn:"सत्यापित करें और लॉगिन करें", verifying:"जाँच हो रही है…",
+    resendOtp:"OTP पुनः भेजें", changeEmail:"ईमेल बदलें",
+    f1t:"सिंगल-डिवाइस", f1s:"सुरक्षित लॉगिन",
+    f2t:"फ्री प्लान", f2s:"20 प्रश्न/टेस्ट • 80/दिन",
+    f3t:"पेड प्लान", f3s:"50 प्रश्न/टेस्ट • अनलिमिटेड",
+    langTipHtml:'<span class="lt-badge">English Mode</span> पूरा पेज वापस <b>English</b> में देखने के लिए ऊपर <b>EN</b> बटन दबाएँ (या यहाँ टैप करें)',
+    loadingDash:"डैशबोर्ड लोड हो रहा है…", retry:"पुनः प्रयास करें",
+    noQBank:"प्रश्न बैंक में अभी कोई प्रश्न उपलब्ध नहीं है।",
+    paidPlanHead:"सक्रिय प्लान: पेड एक्सेस (अनलिमिटेड दैनिक)",
+    upToQs:"अधिकतम {n} प्रश्न / टेस्ट",
+    solvedToday:"आज हल किए गए:", noDailyLim:"(कोई दैनिक सीमा नहीं)", validTill:"वैधता:",
+    freePlanHead:"फ्री प्लान: {m} प्रश्न/टेस्ट • आज: {u}/{d} (शेष: {r})",
+    hideDet:"विवरण छिपाएँ", upgDet:"50 प्रश्न (अनलिमिटेड/दिन) के लिए अपग्रेड करें",
+    upgStep1:`ईमेल (<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>) या केवल WhatsApp: <strong>${WHATSAPP_NO}</strong> (कॉल नहीं) पर संपर्क करें।`,
+    upgStep2:"₹100 मेंटेनेंस सहयोग राशि का भुगतान करें और रसीद साझा करें।",
+    upgStep3:"आपके ईमेल पर 30 दिनों के लिए 50 प्रश्न/टेस्ट + अनलिमिटेड एक्सेस सक्रिय कर दिया जाएगा।",
+    perfDash:"प्रदर्शन डैशबोर्ड", accuracy:"सटीकता",
+    testsTaken:"दिए गए टेस्ट", avgScore:"औसत स्कोर", bestAcc:"सर्वश्रेष्ठ सटीकता",
+    recentTests:"हाल के टेस्ट", noTestsYet:"अपनी प्रगति देखने के लिए पहला टेस्ट दें।",
+    startNew:"नया टेस्ट शुरू करें", paper:"पेपर", unit:"यूनिट",
+    yearOpt:"वर्ष (वैकल्पिक)", allYears:"सभी वर्ष",
+    sessOpt:"सत्र (वैकल्पिक)", allSess:"सभी सत्र",
+    selTopics:"टॉपिक चुनें", selAll:"सभी चुनें", clrAll:"सभी हटाएँ",
+    selSub:"सब-टॉपिक चुनें", allBtn:"सभी", clrBtn:"हटाएँ",
+    numQs:"प्रश्नों की संख्या", qUnit:"प्रश्न",
+    availInfo:"उपलब्ध: {t} प्रश्न • सीमा: {m}/टेस्ट",
+    dailyLimReached:"दैनिक फ्री सीमा पूरी हुई (रात 12 बजे रीसेट होगी)",
+    startBtn:"टेस्ट शुरू करें ({n} प्रश्न, {min} मिनट)",
+    pickTopic:"कृपया कम से कम एक टॉपिक चुनें।",
+    loadingQs:"प्रश्न लोड हो रहे हैं…", backDash:"डैशबोर्ड पर वापस जाएँ", back:"वापस जाएँ",
+    noQFound:"कोई प्रश्न नहीं मिला", noQMatch:"चुने गए फ़िल्टर से कोई प्रश्न मेल नहीं खाया।",
+    answered:"उत्तर दिए", roughHint:"रफ़ निशान: कथनों को ✓ / ✗ चिह्नित करने के लिए · पर टैप करें, फिर नीचे सही विकल्प चुनें।",
+    prev:"पिछला", clear:"साफ़ करें", mark:"मार्क करें", unmark:"अनमार्क", next:"अगला",
+    legAns:"उत्तर दिए", legMark:"मार्क किए", legSkip:"छोड़े गए", submitTest:"टेस्ट सबमिट करें",
+    askSub:"आपने {n} में से {a} प्रश्नों का उत्तर दिया है। क्या अभी टेस्ट सबमिट करें?",
+    goBack:"वापस जाएँ", submit:"सबमिट करें", grading:"आपका टेस्ट जाँचा और सेव किया जा रहा है…",
+    analysis:"टेस्ट विश्लेषण (सारांश)", timeLbl:"समय:", saved:"सेव किया गया",
+    sQs:"कुल प्रश्न", sRight:"सही", sWrong:"गलत", sSkip:"छोड़े गए", sNa:"N/A", sAcc:"सटीकता",
+    topicPerf:"टॉपिक-वार प्रदर्शन", thTopic:"टॉपिक", thTot:"कुल", thCor:"सही", thWrg:"गलत", thStat:"स्थिति",
+    good:"अच्छा", revise:"रिवीज़न करें",
+    rContact:`सुधार या पूछताछ के लिए — ईमेल: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> &nbsp;|&nbsp; केवल WhatsApp: <strong>${WHATSAPP_NO}</strong> (कॉल नहीं)`,
+    qReview:"प्रश्न-वार समीक्षा", fAll:"सभी", fWrong:"गलत", fRight:"सही", fSkip:"छोड़े गए", fNa:"N/A",
+    yourAns:"आपका उत्तर", correctBadge:"✓ सही उत्तर", corrAnsLbl:"सही उत्तर:",
+    peerStat:"{p}% प्रयास सही रहे (कुल {n} प्रयास)।",
+    searchG:"Google पर खोजें", report:"रिपोर्ट करें",
+    rTitle:"इस प्रश्न की रिपोर्ट करें", rWhy:"समस्या का प्रकार", rNote:"विवरण (वैकल्पिक)", rClose:"बंद करें", rSend:"रिपोर्ट भेजें",
+    rOpts:["गलत उत्तर कुंजी","टाइपिंग / फॉर्मेटिंग त्रुटि","अधूरा प्रश्न","गलत टॉपिक / वर्ष"],
+    rSending:"भेजा जा रहा है…", rThanks:"धन्यवाद। आपकी रिपोर्ट सबमिट हो गई है।", rErr:"भेजा नहीं जा सका। पुनः प्रयास करें।",
+    tTitle:"नियम, अस्वीकरण और सामग्री सुरक्षा", tClose:"बंद करें",
+    tItems:[
+      "<strong>स्रोत और स्वामित्व:</strong> पिछले वर्षों के प्रश्न (PYQs) केवल शैक्षणिक अभ्यास के लिए सार्वजनिक UGC NET / NTA प्रश्नपत्रों से संकलित किए गए हैं।",
+      "<strong>स्वतंत्र प्लेटफ़ॉर्म:</strong> यह एक स्वतंत्र अभ्यास उपकरण है और UGC, NTA या किसी सरकारी संस्था से संबद्ध नहीं है।",
+      "<strong>कोड और संकलन सुरक्षा:</strong> बिना लिखित अनुमति इस संकलन या कोड की नकल, वितरण या व्यावसायिक बिक्री सख्त वर्जित है।",
+      "<strong>एक्सेस और सीमा:</strong> फ्री यूज़र 20 प्रश्न/टेस्ट (80/दिन) और पेड यूज़र एक ही अकाउंट पर 30 दिनों तक 50 प्रश्न/टेस्ट (अनलिमिटेड/दिन) हल कर सकते हैं।",
+      "<strong>सटीकता सूचना:</strong> अंतिम उत्तरों का मिलान सदैव आधिकारिक UGC NET / NTA उत्तर कुंजी से करें।",
+      `<strong>संपर्क:</strong> ईमेल <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> या केवल WhatsApp: <strong>${WHATSAPP_NO}</strong> (फ़ोन कॉल नहीं)।`
+    ],
+    footerHtml:`केवल शैक्षणिक अभ्यास हेतु • मूल PYQs सार्वजनिक UGC NET / NTA स्रोतों से संकलित हैं; बिना अनुमति इस कोड/संकलन की नकल या बिक्री वर्जित है। <button type="button" class="lnk" data-a="terms">नियम व अस्वीकरण</button> &nbsp;|&nbsp; संपर्क: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> &nbsp;|&nbsp; केवल WhatsApp: <strong>${WHATSAPP_NO}</strong> (कॉल नहीं)`,
+    types:{match:"सुमेलित करें",koot:"कथन आधारित",chronology:"कालक्रम",assertion_reason:"अभिकथन–कारण",statements:"कथन",mcq:"बहुविकल्पीय"},
+    leaveConfirm:"क्या आप चल रहे टेस्ट को छोड़कर लॉगआउट करना चाहते हैं?", loggedOut:"आप लॉगआउट हो चुके हैं।"
+  }
+};
+let lang = store.get("net_lang") === "hi" ? "hi" : "en";
+let hiMode = lang === "hi", trBusy = false;
+const t = (k, v={}) => String((I18N[lang] && I18N[lang][k]) ?? I18N.en[k] ?? k).replace(/\{(\w+)\}/g, (_, m) => v[m] ?? "");
+const langTipBox = () => `<div class="lang-tip" data-a="langToggle" role="button" tabindex="0">${t("langTipHtml")}</div>`;
+let session = null, cat = {}, subCat = {}, prog = {}, examMeta = null;
+let S = {paper:"", unit:"", year:"", session:"", count:20};
+let T = null, timer = null, hbTimer = null, R = null, filter = "all", planOpen = false;
+let qfs = 16, otpEmail = "", resendTimer = null, resendRem = 0, gisInit = false, reportId = "";
+const trCache = {};
+const parseCache = new Map();
+/* -------- Theme, Font Size, Static UI Sync, Watermark -------- */
+let toastT, shieldT;
+function showToast(msg){
+  const el=$("toast"); if(!el)return;
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),1800);
+}
+function flashShield(msg){
+  const el=$("shield"), m=$("shieldMsg"); if(!el)return;
+  if(m) m.innerHTML=msg||'Content protection active.<br><small style="opacity:.78;font-weight:400">Copying, inspection &amp; screen capture are restricted.</small>';
+  el.style.display="grid"; clearTimeout(shieldT);
+  shieldT=setTimeout(()=>{ el.style.display="none"; },1800);
+}
+function updateWatermark(){
+  const wm=$("wm"); if(!wm)return;
+  const dark=document.documentElement.getAttribute("data-theme")==="dark";
+  const txt=(session&&session.email?session.email:"PROTECTED")+" • UGC NET PYQ";
+  const fill=dark?"rgba(255,255,255,0.055)":"rgba(31,27,36,0.055)";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="270" height="170"><text x="135" y="90" text-anchor="middle" transform="rotate(-24 135 90)" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="${fill}">${esc(txt)}</text></svg>`;
+  wm.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+function syncStaticUI(){
+  const isDark=document.documentElement.getAttribute("data-theme")==="dark";
+  if($("hdrTitle")) $("hdrTitle").textContent=t("hdrTitle");
+  if($("hdrSub")) $("hdrSub").textContent=t("hdrSub");
+  if($("themeLbl")) $("themeLbl").textContent=isDark?t("light"):t("dark");
+  if($("langBtn")){
+    $("langBtn").classList.toggle("active", lang==="hi");
+    $("langLbl").textContent=trBusy?"…":(lang==="hi"?"EN":"हिं.");
+    $("langBtn").title=lang==="hi"?"Switch entire page to English":"पूरा पेज और प्रश्न हिंदी में बदलें";
+  }
+  if($("discFoot")) $("discFoot").innerHTML=t("footerHtml");
+  if($("mBack")) $("mBack").textContent=t("goBack");
+  if($("mSub")) $("mSub").textContent=t("submit");
+  if($("rTitle")) $("rTitle").textContent=t("rTitle");
+  if($("rWhyLbl")) $("rWhyLbl").textContent=t("rWhy");
+  if($("rNoteLbl")) $("rNoteLbl").textContent=t("rNote");
+  if($("rClose")) $("rClose").textContent=t("rClose");
+  if($("rsend")) $("rsend").textContent=t("rSend");
+  if($("rwhy")) $("rwhy").innerHTML=I18N[lang].rOpts.map(o=>`<option>${esc(o)}</option>`).join("");
+  if($("tTitle")) $("tTitle").textContent=t("tTitle");
+  if($("tList")) $("tList").innerHTML=I18N[lang].tItems.map(x=>`<li>${x}</li>`).join("");
+  if($("tClose")) $("tClose").textContent=t("tClose");
+  renderWho();
+}
+function applyTheme(mode){
+  const isDark=mode==="dark";
+  document.documentElement.setAttribute("data-theme",isDark?"dark":"light");
+  if($("themeBtn"))$("themeBtn").setAttribute("aria-pressed",String(isDark));
+  if($("themeIco"))$("themeIco").innerHTML=isDark?SUN_SVG:MOON_SVG;
+  if($("themeLbl"))$("themeLbl").textContent=isDark?t("light"):t("dark");
+  updateWatermark();
+}
+function toggleTheme(){
+  const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  applyTheme(next); store.set("net_theme",next);
+}
+function applyFS(val){
+  qfs=Math.min(22,Math.max(13,Number(val)||16));
+  document.documentElement.style.setProperty("--qfs",qfs+"px");
+  if($("fsDec"))$("fsDec").disabled=qfs<=13;
+  if($("fsInc"))$("fsInc").disabled=qfs>=22;
+}
+function setFS(delta){ applyFS(delta===0?16:qfs+delta); store.set("net_fs",qfs); }
+applyTheme(store.get("net_theme")==="dark"?"dark":"light");
+applyFS(store.get("net_fs")||16);
+syncStaticUI();
+/* -------- Anti-Copy & Shortcut Protection -------- */
+const isEditable=el=>!!(el&&(el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT"||el.isContentEditable));
+const blockEvt=(e,msg)=>{ if(!isEditable(e.target)){ e.preventDefault(); e.stopPropagation(); if(msg)showToast(msg); return false; } };
+window.addEventListener("contextmenu",e=>blockEvt(e,"Right-click is disabled."),true);
+window.addEventListener("copy",e=>blockEvt(e,"Copying content is disabled."),true);
+window.addEventListener("cut",e=>blockEvt(e,"Copying content is disabled."),true);
+window.addEventListener("dragstart",e=>blockEvt(e),true);
+window.addEventListener("beforeprint",e=>{ e.preventDefault(); flashShield("Printing is disabled for this test."); });
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){$("modal").style.display=$("rmodal").style.display=$("tmodal").style.display="none";return;}
+  if(e.key==="PrintScreen"){ e.preventDefault(); flashShield("Screenshots are restricted."); return; }
+  const k=(e.key||"").toLowerCase(), mod=e.ctrlKey||e.metaKey;
+  if(e.key==="F12"||(mod&&e.shiftKey&&["i","j","c","k","s"].includes(k))){ e.preventDefault(); flashShield("Developer tools are disabled."); return; }
+  if(mod&&(k==="p"||k==="s"||k==="u"||(["c","x","a"].includes(k)&&!isEditable(e.target)))){ e.preventDefault(); showToast("Copying & saving are disabled."); }
+},true);
+/* -------- Secure API Gateway -------- */
+function apiCall(payload){
+  return new Promise((resolve,reject)=>{
+    if(typeof google!=="undefined" && google.script && google.script.run){
+      google.script.run
+        .withSuccessHandler(res=>resolve(res||{success:false,message:"Empty server response."}))
+        .withFailureHandler(err=>reject(new Error(err&&err.message?err.message:"Server connection failed.")))
+        .clientApi(payload);
+    } else if(EXTERNAL_API_URL.trim()){
+      fetch(EXTERNAL_API_URL.trim(),{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify(payload)
+      })
+      .then(r=>{ if(!r.ok) throw new Error("Server error ("+r.status+")"); return r.json(); })
+      .then(resolve)
+      .catch(()=>reject(new Error("Network error. Please check your internet or Web App URL.")));
+    } else {
+      reject(new Error("Please set EXTERNAL_API_URL in index.html."));
+    }
+  });
+}
+/* -------- Question Processor Web App Connector (reportIssue / editQuestion) -------- */
+async function reportOrEditQuestion(action, data){
+  if(!QUESTION_PROCESSOR_API_URL || !QUESTION_PROCESSOR_API_URL.trim()){
+    return {success:false, message:"Question Processor Web App URL is not configured."};
+  }
+  const payload = Object.assign({action}, data || {});
+  try{
+    const res = await fetch(QUESTION_PROCESSOR_API_URL.trim(), {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("Server error (" + res.status + ")");
+    return await res.json();
+  }catch(err){
+    return {success:false, message:err && err.message ? err.message : "Network error."};
+  }
+}
+function handleAuthKick(res){
+  if(!res||res.success) return false;
+  if(["SESSION_KICKED","SESSION_INVALID","BLOCKED","EXPIRED","NOT_FOUND"].includes(res.code)){
+    forceLogout(res.message||"Session expired. Please sign in again.");
+    return true;
+  }
+  return false;
+}
+function startHeartbeat(){
+  stopHeartbeat();
+  hbTimer=setInterval(async()=>{
+    if(!session)return;
+    try{
+      const res=await apiCall({action:"heartbeat",email:session.email,sessionToken:session.sessionToken});
+      if(handleAuthKick(res))return;
+      if(res.success&&res.tier&&res.tier!==session.tier&&!T) loadInitial();
+    }catch(e){}
+  },30000);
+}
+function stopHeartbeat(){ if(hbTimer){ clearInterval(hbTimer); hbTimer=null; } }
+function forceLogout(msg){
+  stopHeartbeat(); clearInterval(timer);
+  session=null; T=null; R=null; cat={}; subCat={}; prog={};
+  store.set(STORAGE_KEY,null);
+  try{ if(typeof google!=="undefined"&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
+  $("who").innerHTML=""; updateWatermark();
+  renderLogin(msg,"warn");
+}
+/* -------- Whole-Page Language + English-Question Translator -------- */
+const qParts=q=>[q.question,...K.map(k=>q.options[k])];
+const isEnQ=q=>{ const s=qParts(q).join(" "), en=(s.match(/[A-Za-z]/g)||[]).length; return en>8&&en>(s.match(/[\u0900-\u097F]/g)||[]).length; };
+const hiSpan=(q,idx)=>(hiMode&&isEnQ(q)&&trCache[q.id]&&trCache[q.id][idx]&&trCache[q.id][idx]!==qParts(q)[idx])?`<span class="hi" lang="hi">${esc(trCache[q.id][idx])}</span>`:"";
+async function ensureTranslations(qsList){
+  if(!hiMode || !session || !qsList || !qsList.length) return;
+  const need = qsList.filter(q => isEnQ(q) && !trCache[q.id]);
+  if(!need.length) return;
+  trBusy = true; syncStaticUI();
+  try{
+    const flat = [];
+    need.forEach(q => qParts(q).forEach(x => flat.push(x)));
+    const res = await apiCall({action:"translateBatch", email:session.email, sessionToken:session.sessionToken, texts:flat});
+    if(handleAuthKick(res)) return;
+    if(res.success && Array.isArray(res.translations)){
+      let ptr = 0;
+      need.forEach(q => { trCache[q.id] = res.translations.slice(ptr, ptr+5); ptr += 5; });
+    }
+  }catch(e){ showToast("Translation unavailable right now."); }
+  trBusy = false; syncStaticUI();
+}
+async function toggleLanguage(){
+  lang = lang === "hi" ? "en" : "hi";
+  hiMode = lang === "hi";
+  store.set("net_lang", lang);
+  syncStaticUI();
+  if(!session){ renderLogin(); return; }
+  if(T){
+    if(hiMode) await ensureTranslations([T.qs[T.i]]);
+    quiz();
+  } else if(R){
+    if(hiMode) await ensureTranslations(R.rows.map(r=>r.q));
+    result();
+  } else {
+    home();
+  }
+}
+const icon=d=>`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const flag=id=>`<button class="chip warn" data-a="report" data-v="${esc(id)}">${icon("M5 21V4h11l-2 4 2 4H5")}${t("report")}</button>`;
+const search=txt=>`<a class="chip" draggable="false" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(cleanText(txt))}">${icon("M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4")}${t("searchG")}</a>`;
+/* -------- Smart Academic Question Parser (Supports EN & HI Questions) -------- */
+function cleanText(raw){
+  return String(raw??"").replace(/\u00a0/g," ").replace(/[\u200b-\u200d\ufeff]/g,"")
+    .replace(/\r\n?/g,"\n").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n")
+    .replace(/\n{2,}/g,"\n").replace(/ +([,;:।\?!\.])/g,"$1").trim();
+}
+function fmtTxt(raw){
+  let s=esc(cleanText(raw));
+  s=s.replace(/\[([^\]]*(?:…|\.\.\.|ढका|कटा|स्रोत|अंश)[^\]]*)\]/g,'<span class="rn">[$1]</span>');
+  return s.replace(/\n/g,"<br>");
+}
+function fmtVerse(raw){
+  let s=fmtTxt(raw);
+  s=s.replace(/\s*\/\/\s*/g,"<br>").replace(/\s+\/\s+/g,"<br>");
+  s=s.replace(/([।॥])\s*(?=<br>)?\s*(?=[^\s<])/g,"$1<br>");
+  return s.replace(/(?:<br>\s*){2,}/g,"<br>").replace(/^(?:<br>)+|(?:<br>)+$/g,"");
+}
+function fmtItemTxt(raw){
+  const tx=cleanText(raw);
+  if(/\/\/| \/ |॥/.test(tx)||(/।/.test(tx)&&tx.split("।").filter(x=>x.trim()).length>=2&&tx.length>35)) return fmtVerse(tx);
+  return fmtTxt(tx);
+}
+function normAns(raw){
+  const s=cleanText(raw);
+  if(!s||/^(nan|null|none|na|n\/a|-|—)$/i.test(s))return[];
+  const nm={"1":"A","2":"B","3":"C","4":"D"};
+  const ex=s.match(/^(?:opt(?:ion)?\s*)?[\(\[]?([A-D1-4])[\)\]\.]?$/i);
+  if(ex){const c=ex[1].toUpperCase();return[nm[c]||c];}
+  const out=new Set();
+  const re=/(?:^|[\s,;/\(\[\-])([A-D])(?=[\s,;/\)\]\.\:]|$)/gi;
+  let m; while((m=re.exec(s))!==null) out.add(m[1].toUpperCase());
+  if(out.size) return [...out];
+  const sn=s.match(/(?:^|[\s\(\[])([1-4])(?=[\s\)\]\.]|$)/);
+  return sn?[nm[sn[1]]]:[];
+}
+const MONTH_MAP=[
+  [/\bjan(?:uary)?\b|जनवरी/i,"January"],[/\bfeb(?:ruary)?\b|फ़रवरी|फरवरी/i,"February"],
+  [/\bmar(?:ch)?\b|मार्च/i,"March"],[/\bapr(?:il)?\b|अप्रैल/i,"April"],
+  [/\bmay\b|मई/i,"May"],[/\bjun(?:e)?\b|जून/i,"June"],
+  [/\bjul(?:y)?\b|जुलाई/i,"July"],[/\baug(?:ust)?\b|अगस्त/i,"August"],
+  [/\bsep(?:t(?:ember)?)?\b|सितम्बर|सितंबर/i,"September"],[/\boct(?:ober)?\b|अक्तूबर|अक्टूबर/i,"October"],
+  [/\bnov(?:ember)?\b|नवम्बर|नवंबर/i,"November"],[/\bdec(?:ember)?\b|दिसम्बर|दिसंबर/i,"December"]
+];
+function parseExamRef(ref){
+  const s=cleanText(ref), ym=s.match(/\b((?:19|20)\d{2})\b/);
+  if(!ym) return {year:"N/A",session:"N/A",month:"",label:"N/A"};
+  const year=ym[1]; let month="";
+  for(const [re,name] of MONTH_MAP){ if(re.test(s)){ month=name; break; } }
+  const label=month?(month+" "+year):year;
+  return {year,session:label,month,label};
+}
+function formatExamRef(ref){ return parseExamRef(ref).label; }
+const FOOTER_RE=/^([\s\S]+?)\s+(नीचे दिए गए[\s\S]*|Choose the correct[\s\S]*|Select the correct[\s\S]*|सही विकल्प(?:ों)? का चयन[\s\S]*)$/i;
+const CHRONO_RE=/(कालक्रम|अनुक्रम|सही क्रम|आरोही|अवरोही|क्रमानुसार|क्रम में|chronolog|correct order|sequence|arrange|ascending|descending|earliest to latest)/i;
+function findMarker(text,tok,fromPos,style){
+  const eTok=tok.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  let body=style==="dual"?`[\\(\\[]\\s*${tok.split("/")[0]}\\s*\\/\\s*${tok.split("/")[1]}\\s*[\\)\\]]`:`(?:\\(\\s*${eTok}\\s*\\)|\\[\\s*${eTok}\\s*\\]|${eTok}[\\.\\)\\]:])`;
+  const re=new RegExp(body+"(?=\\s|$)","g"); re.lastIndex=fromPos; let m;
+  while((m=re.exec(text))!==null){
+    const idx=m.index, prev=idx===0?"":text[idx-1];
+    if(idx===0||/[\s,;:–—\-\?।॥…'"‘’“”/\n]/.test(prev)) return {start:idx,end:idx+m[0].length};
+  }
+  return null;
+}
+function extractSeq(text,tokens,style,minItems){
+  const found=[]; let pos=0;
+  for(const tok of tokens){
+    const hit=findMarker(text,tok,pos,style);
+    if(!hit){ if(!found.length)return null; break; }
+    found.push({tok,...hit}); pos=hit.end;
+  }
+  if(found.length<minItems)return null;
+  const intro=text.slice(0,found[0].start).replace(/[\s:–—\-]+$/,"").trim();
+  const items=found.map((c,i)=>({key:c.tok,text:text.slice(c.end,i+1<found.length?found[i+1].start:text.length).replace(/[\s,;]+$/,"").trim()}));
+  let footer="";
+  const fm=items[items.length-1].text.match(FOOTER_RE);
+  if(fm){ items[items.length-1].text=fm[1].replace(/[\s,;।]+$/,"").trim(); footer=fm[2].trim(); }
+  return {intro,items,footer};
+}
+function parseListCol(body){
+  const sets=[["alpha",["A","B","C","D","E","F"],2],["roman",["I","II","III","IV","V","VI"],2],["numeric",["1","2","3","4","5","6"],2],["alpha",["a","b","c","d","e","f"],2],["hindi",["क","ख","ग","घ","ङ"],2]];
+  for(const [st,toks,mn] of sets){ const r=extractSeq(body,toks,st,mn); if(r&&r.items.length>=2)return r.items; }
+  const sp=body.split(/\n+|;\s*/).map(x=>x.trim()).filter(Boolean);
+  return sp.length>=2?sp.map((x,i)=>({key:String(i+1),text:x})):[];
+}
+function normalizeInternalItems(items){
+  const keyMap={};
+  const out=items.map((it,idx)=>{
+    const num=String(idx+1), orig=String(it.key||"").trim();
+    if(orig.includes("/")) orig.split("/").forEach(p=>{ p=p.trim(); if(p){keyMap[p]=num;keyMap[p.toUpperCase()]=num;keyMap[p.toLowerCase()]=num;} });
+    if(orig){ keyMap[orig]=num; if(/^[A-Za-z]+$/.test(orig)){keyMap[orig.toUpperCase()]=num;keyMap[orig.toLowerCase()]=num;} }
+    keyMap[num]=num;
+    return {key:num,origKey:orig,text:it.text};
+  });
+  return {items:out,keyMap};
+}
+const L1KW="(?:सूची|List|स्तंभ|स्तम्भ|खंड|कॉलम|Column)\\s*[-–—]?\\s*(?:I|1|A|क|अ)(?![I\\dA-Za-z])";
+const L2KW="(?:सूची|List|स्तंभ|स्तम्भ|खंड|कॉलम|Column)\\s*[-–—]?\\s*(?:II|2|B|ख|ब)(?![I\\dA-Za-z])";
+const HDROPT="(?:\\s*\\([^)]{1,40}\\)|\\s+(?!(?:को|से|एवं|तथा|का|की|with|and)(?:[\\s:;,।॥\\(\\)]|$))[^\\s:;,।॥\\(\\)]{1,22}){0,2}";
+const MATCH_STRICT=new RegExp("^([\\s\\S]*?)("+L1KW+HDROPT+")\\s*[:–—]\\s*([\\s\\S]+?)[\\s;।,\\.॥]*("+L2KW+HDROPT+")\\s*[:–—]\\s*([\\s\\S]+)$","i");
+const MATCH_NOCOL=new RegExp("^([\\s\\S]*?)("+L1KW+HDROPT+")\\s+(?=(?:\\(\\s*A\\s*\\)|\\[\\s*A\\s*\\]|A[\\.\\)]|1[\\.\\)]|क[\\.\\)]))([\\s\\S]+?)[\\s;।,\\.॥]*("+L2KW+HDROPT+")\\s*[:–—]?\\s*(?=(?:\\(\\s*(?:I|1)\\s*\\)|\\[\\s*(?:I|1)\\s*\\]|(?:I|1)[\\.\\)]|A[\\.\\)]|ख[\\.\\)]))([\\s\\S]+)$","i");
+const AR_RE=/^([\s\S]*?)(अभिकथन|स्थापना|Assertion)\s*(?:[\(\[]?\s*A\s*[\)\]]?)?\s*[:\-–—\.]\s*([\s\S]+?)\s*(कारण|तर्क|Reason)\s*(?:[\(\[]?\s*R\s*[\)\]]?)?\s*[:\-–—\.]\s*([\s\S]+)$/i;
+function parseQuestion(raw){
+  const text=cleanText(raw);
+  if(parseCache.has(text)) return parseCache.get(text);
+  const res=_parseQuestion(text);
+  parseCache.set(text,res);
+  return res;
+}
+function _parseQuestion(text){
+  const mm=text.match(MATCH_STRICT)||text.match(MATCH_NOCOL);
+  if(mm){
+    const l1=parseListCol(mm[3].trim()), l2=parseListCol(mm[5].trim());
+    let footer="";
+    if(l2.length){ const fm=l2[l2.length-1].text.match(FOOTER_RE); if(fm){l2[l2.length-1].text=fm[1].replace(/[\s,;।]+$/,"").trim();footer=fm[2].trim();} }
+    if(l1.length>=2&&l2.length>=2) return {type:"match",intro:mm[1].trim()||"Match List-I with List-II:",l1t:mm[2].trim(),l2t:mm[4].trim(),l1,l2,footer};
+  }
+  const am=text.match(AR_RE);
+  if(am){
+    let t2=am[5].trim(), footer="";
+    const fm=t2.match(FOOTER_RE); if(fm){t2=fm[1].replace(/[\s,;।]+$/,"").trim();footer=fm[2].trim();}
+    return {type:"assertion_reason",intro:am[1].trim(),items:[{key:am[2]+" (A)",text:am[3].trim()},{key:am[4]+" (R)",text:t2}],footer};
+  }
+  const stRe=/(?:^|[\s।॥;\n])(कथन|Statement|वक्तव्य)\s*[-–—]?\s*[\(\[]?\s*(IV|III|II|I|V|[1-5]|[कखगघ])\s*[\)\]]?\s*[:\-–—]\s*/gi;
+  const sm=[]; let x; while((x=stRe.exec(text))!==null) sm.push({idx:x.index,end:x.index+x[0].length,lbl:x[1]+" "+x[2]});
+  if(sm.length>=2){
+    const intro=text.slice(0,sm[0].idx).replace(/[\s।॥;]+$/,"").trim();
+    const items=sm.map((cur,i)=>({key:cur.lbl,text:text.slice(cur.end,i+1<sm.length?sm[i+1].idx:text.length).replace(/[\s;]+$/,"").trim()}));
+    let footer=""; const fm=items[items.length-1].text.match(FOOTER_RE);
+    if(fm){items[items.length-1].text=fm[1].replace(/[\s,;।]+$/,"").trim();footer=fm[2].trim();}
+    return {type:"statements",intro,items,footer};
+  }
+  const attempts=[["dual",["1/A","2/B","3/C","4/D","5/E"],2],["alpha",["A","B","C","D","E","F"],2],["roman",["i","ii","iii","iv","v","vi"],2],["roman",["I","II","III","IV","V","VI"],2],["hindi",["क","ख","ग","घ","ङ"],2],["numeric",["1","2","3","4","5","6"],3]];
+  for(const [st,toks,mn] of attempts){
+    const seq=extractSeq(text,toks,st,mn);
+    if(seq){
+      const isChrono=CHRONO_RE.test(seq.intro)||CHRONO_RE.test(seq.footer);
+      const norm=normalizeInternalItems(seq.items);
+      return {type:isChrono?"chronology":"koot",intro:seq.intro,items:norm.items,keyMap:norm.keyMap,footer:seq.footer};
+    }
+  }
+  const qLead=text.match(/^([“"'‘])([\s\S]{15,}?)([”"'’])\s+([\s\S]+)$/);
+  if(qLead) return {type:"mcq",quoteHtml:fmtVerse(qLead[2]),quotePos:"top",intro:qLead[4].trim()};
+  return {type:"mcq",intro:text};
+}
+const NUM_SEQ_RE=/^(?:[\(\[]?[1-6][\)\]]?(?:\s*[,→\-–—]\s*|\s+))+[\(\[]?[1-6][\)\]]?$/;
+const LTR_SEQ_RE=/^(?:[\(\[]?[A-Fa-f][\)\]]?(?:\s*[,→\-–—]\s*|\s+))+[\(\[]?[A-Fa-f][\)\]]?$/;
+function stripOptPrefix(raw,idx){
+  let s=cleanText(raw); if(!s)return"";
+  const num=String(idx+1), ltr=K[idx], guard=/^(?:और|तथा|एवं|and\b|or\b|,|;|-|–|—|→|=|\/)/i;
+  if(!NUM_SEQ_RE.test(s)){ const m=s.match(new RegExp(`^(?:[\\(\\[]\\s*${num}\\s*[\\)\\]]|${num}\\s*[\\.\\)\\:])\\s+(.+)$`)); if(m&&!guard.test(m[1].trim())) s=m[1].trim(); }
+  if(!LTR_SEQ_RE.test(s)){ const m=s.match(new RegExp(`^(?:[\\(\\[]\\s*${ltr}\\s*[\\)\\]]|${ltr}\\s*[\\.\\)\\:])\\s+(.+)$`,"i")); if(m&&!guard.test(m[1].trim())) s=m[1].trim(); }
+  return s.replace(/\s+([,;:।])/g,"$1");
+}
+function isKootCodeOpt(s){ return /(केवल|और|तथा|एवं|कथन|only|both|neither|statements?)/i.test(s)||/^[\(\[\sA-Fa-f1-6ivxIVXक-ङअ-द,;&+\-–—→]+$/.test(s); }
+function mapKootText(text,keyMap,asHtml){
+  const keys=keyMap?Object.keys(keyMap).filter(Boolean).sort((a,b)=>b.length-a.length):[];
+  if(!keys.length||!isKootCodeOpt(text)) return asHtml?fmtTxt(text):text;
+  const alt=keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+  const re=new RegExp(`(^|[\\s,;।+])([\\(\\[])?(${alt})([\\)\\]])?(?=$|[\\s,;।\\.+])`,"g");
+  const work=asHtml?fmtTxt(text):text;
+  return work.replace(re,(m,pre,op,tok,cl)=>{
+    if((op&&!cl)||(!op&&cl)) return m;
+    const mapped=keyMap[tok]; if(!mapped) return m;
+    return asHtml?`${pre}<span class="kpill">${esc(mapped)}</span>`:`${pre}${mapped}`;
+  });
+}
+function parseChronoTokens(main,keyMap){
+  const seqRe=/^(?:[\(\[]?(?:1\/A|2\/B|3\/C|4\/D|5\/E|IV|III|II|I|V|VI|iv|iii|ii|i|v|vi|[A-Fa-f1-6क-ङ])[\)\]]?(?:\s*[,→\-–—]\s*|\s+))+[\(\[]?(?:1\/A|2\/B|3\/C|4\/D|5\/E|IV|III|II|I|V|VI|iv|iii|ii|i|v|vi|[A-Fa-f1-6क-ङ])[\)\]]?$/;
+  if(!seqRe.test(main)) return null;
+  const rawToks=main.match(/1\/A|2\/B|3\/C|4\/D|5\/E|IV|III|II|I|V|VI|iv|iii|ii|i|v|vi|[A-Fa-f1-6क-ङ]/g);
+  return rawToks&&rawToks.length>=2?rawToks.map(x=>(keyMap&&(keyMap[x]||keyMap[x.toUpperCase()]))||x.toUpperCase()):null;
+}
+function renderQBody(q,p,interactive,qIdx){
+  if(p.type==="match"){
+    const maxL=Math.max(p.l1.length,p.l2.length); let rows="";
+    for(let i=0;i<maxL;i++){
+      const a=p.l1[i], b=p.l2[i];
+      rows+=`<tr><td>${a?`<span class="mk">${esc(a.key)}</span>${fmtTxt(a.text)}`:""}</td><td>${b?`<span class="mk r">${esc(b.key)}</span>${fmtTxt(b.text)}`:""}</td></tr>`;
+    }
+    return `<div class="q-intro">${fmtTxt(p.intro)}${hiSpan(q,0)}</div><div class="match-wrap"><table class="mtbl"><thead><tr><th>${esc(p.l1t)}</th><th class="rcol">${esc(p.l2t)}</th></tr></thead><tbody>${rows}</tbody></table></div>${p.footer?`<div class="q-foot">${fmtTxt(p.footer)}</div>`:""}`;
+  }
+  if(p.type==="assertion_reason"||p.type==="statements"){
+    const sc=(T&&T.scratch&&T.scratch[qIdx])||{};
+    return `${p.intro?`<div class="q-intro">${fmtTxt(p.intro)}${hiSpan(q,0)}</div>`:""}`+
+      p.items.map((it,j)=>{
+        const st=sc[j]||0;
+        const chk=interactive&&p.type==="statements"?`<button type="button" class="s-chk" data-a="chk" data-v="${j}" title="Rough mark">${st===1?"✓":st===2?"✗":"·"}</button>`:"";
+        return `<div class="pair-box ${j%2?"b2":""} ${st===1?"s-ok":st===2?"s-no":""}"><div class="pair-head"><span class="pair-lbl">${esc(it.key)}</span>${chk}</div><div>${fmtItemTxt(it.text)}${!p.intro&&j===0?hiSpan(q,0):""}</div></div>`;
+      }).join("")+(p.footer?`<div class="q-foot">${fmtTxt(p.footer)}</div>`:"");
+  }
+  if(p.type==="koot"||p.type==="chronology"){
+    const sc=(T&&T.scratch&&T.scratch[qIdx])||{}; const isCh=p.type==="chronology";
+    return `<div class="q-intro">${fmtTxt(p.intro)}${hiSpan(q,0)}</div>`+
+      (interactive&&!isCh?`<div class="s-hint">${esc(t("roughHint"))}</div>`:"")+
+      `<div class="stmt-list">`+p.items.map((it,j)=>{
+        const st=sc[j]||0;
+        const chk=interactive&&!isCh?`<button type="button" class="s-chk" data-a="chk" data-v="${j}" title="Rough mark">${st===1?"✓":st===2?"✗":"·"}</button>`:"";
+        return `<div class="stmt-row ${isCh?"chrono":""} ${st===1?"s-ok":st===2?"s-no":""}"><span class="stmt-k">${esc(it.key)}</span><div class="stmt-txt">${fmtItemTxt(it.text)}</div>${chk}</div>`;
+      }).join("")+`</div>`+(p.footer?`<div class="q-foot">${fmtTxt(p.footer)}</div>`:"");
+  }
+  return `${p.quoteHtml?`<div class="verse">${p.quoteHtml}</div>`:""}<div class="q-intro">${fmtTxt(p.intro)}${hiSpan(q,0)}</div>`;
+}
+function renderOptBody(raw,p,idx){
+  const s=stripOptPrefix(raw,idx); if(!s) return '<span class="rn">N/A</span>';
+  if(p.type==="match"){
+    const ps=[...s.matchAll(/[\(\[]?([A-Eक-ङ])[\)\]]?\s*[-–—:=→]\s*[\(\[]?([IVX]+|[1-5])[\)\]]?/gi)];
+    if(ps.length>=2) return `<div class="chips">${ps.map(x=>`<span class="pchip">${esc(x[1].toUpperCase())} → ${esc(x[2].toUpperCase())}</span>`).join("")}</div>`;
+  }
+  if(p.type==="chronology"){
+    const toks=parseChronoTokens(s,p.keyMap);
+    if(toks) return `<div class="chips">${toks.map(x=>`<span class="schip">${esc(x)}</span>`).join('<span class="sarr">→</span>')}</div>`;
+  }
+  if(p.type==="koot") return mapKootText(s,p.keyMap,true);
+  return fmtTxt(s);
+}
+function plainOptText(raw,p,idx){
+  const s=stripOptPrefix(raw,idx); if(!s)return"N/A";
+  if(p.type==="chronology"){ const toks=parseChronoTokens(s,p.keyMap); if(toks) return toks.join(" → "); }
+  if(p.type==="koot") return mapKootText(s,p.keyMap,false);
+  return s;
+}
+/* -------- 1. Modern Secure Login UI -------- */
+function renderLogin(msg="", type="err"){
+  syncStaticUI();
+  const showG = Boolean(GOOGLE_CLIENT_ID.trim()) && !/\.googleusercontent\.com$/i.test(location.hostname||"");
+  app.innerHTML=`<div class="login-shell">
+    <div class="login-card">
+      <div class="login-top-bar"></div>
+      <div class="login-body">
+        <div class="login-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         </div>
-
-        <div id="loginAlert" class="alert"></div>
-
-        <!-- सेशन सत्यापन लोडर -->
-        <div id="bootLoader" class="boot-loader hidden">
-          ⏳ आपका सुरक्षित सेशन सत्यापित हो रहा है...
+        <h2 class="login-title">${esc(t("loginTitle"))}</h2>
+        <p class="login-sub">${esc(t("loginSub"))}</p>
+        ${msg?`<div class="alert ${type}">${esc(msg)}</div>`:""}
+        <div id="gWrap" class="${showG?"":"hidden"}"><div class="gwrap"><div id="gBtn"></div></div><div class="divider">${esc(t("orOtp"))}</div></div>
+        <div id="stepEmail">
+          <label>${esc(t("emailLbl"))}<input id="loginEmail" type="email" placeholder="example@gmail.com" value="${esc(otpEmail)}" autocomplete="email"></label>
+          <button class="login-btn" id="btnSendOtp" data-a="sendOtp">${esc(t("sendOtp"))}</button>
         </div>
-
-        <div id="loginFormBody">
-          <!-- Google Sign-In सेक्शन (Client ID होने और समर्थित डोमेन पर स्वतः दिखेगा) -->
-          <div id="googleLoginWrap" class="hidden">
-            <div class="google-wrap">
-              <div id="googleBtnContainer"></div>
-            </div>
-            <div id="googleDivider" class="divider">या ईमेल OTP से लॉगिन करें</div>
-          </div>
-
-          <!-- चरण 1: ईमेल दर्ज करें -->
-          <div id="stepEmail">
-            <label for="loginEmail">अपनी Gmail / Email आईडी दर्ज करें</label>
-            <input id="loginEmail" type="email" autocomplete="email" placeholder="example@gmail.com" />
-            <button id="btnSendOtp" type="button" class="btn btn-block" style="margin-top:12px;">📩 6-अंकों का सुरक्षित OTP भेजें</button>
-          </div>
-
-          <!-- चरण 2: OTP वेरिफाई करें -->
-          <div id="stepOtp" class="hidden">
-            <p class="muted" id="otpSentTo" style="margin:0 0 8px;"></p>
-            <label for="loginOtp">ईमेल पर प्राप्त 6-अंकों का OTP दर्ज करें</label>
-            <input id="loginOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 अंकों का कोड" />
-            <button id="btnVerifyOtp" type="button" class="btn btn-green btn-block" style="margin-top:12px;">✅ वेरिफाई करें और लॉगिन करें</button>
-            <div class="row-actions" style="margin-top:10px;">
-              <button id="btnResendOtp" type="button" class="btn btn-outline btn-sm" disabled>दोबारा OTP भेजें (60s)</button>
-              <button id="btnChangeEmail" type="button" class="btn btn-outline btn-sm">ईमेल बदलें</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="security-pills">
-          <span class="pill">🔒 सिंगल-डिवाइस लॉक</span>
-          <span class="pill">🆓 Free: 20 Q/टेस्ट • 80/दिन</span>
-          <span class="pill">💎 Paid: 50 Q/टेस्ट • Unlimited</span>
+        <div id="stepOtp" class="hidden">
+          <p style="font-size:12px;color:var(--mut);margin-bottom:6px" id="otpTo"></p>
+          <label>${esc(t("enterOtp"))}<input id="loginOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"></label>
+          <button class="login-btn ok" id="btnVerifyOtp" data-a="verifyOtp">${esc(t("verifyBtn"))}</button>
+          <div class="row" style="margin-top:8px"><button data-a="resendOtp" id="btnResend" disabled>${esc(t("resendOtp"))} (60s)</button><button data-a="chgEmail">${esc(t("changeEmail"))}</button></div>
         </div>
       </div>
+      <div class="login-feats">
+        <div class="lfeat"><strong>${esc(t("f1t"))}</strong>${esc(t("f1s"))}</div>
+        <div class="lfeat"><strong>${esc(t("f2t"))}</strong>${esc(t("f2s"))}</div>
+        <div class="lfeat"><strong>${esc(t("f3t"))}</strong>${esc(t("f3s"))}</div>
+      </div>
     </div>
+    ${langTipBox()}
+  </div>`;
+  if(showG) initGoogleBtn();
+}
+function initGoogleBtn(){
+  let tries=0;
+  const go=()=>{
+    if(typeof google!=="undefined"&&google.accounts&&google.accounts.id){
+      if(!gisInit){ google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID.trim(),callback:onGoogleCred,auto_select:false}); gisInit=true; }
+      const c=$("gBtn"); if(c){ c.innerHTML=""; google.accounts.id.renderButton(c,{theme:"outline",size:"large",width:300}); }
+      return;
+    }
+    if(++tries<25) setTimeout(go,250);
+  };
+  go();
+}
+async function onGoogleCred(resp){
+  if(!resp||!resp.credential) return renderLogin("Google authentication failed.");
+  app.innerHTML=`<div class="card" style="text-align:center;padding:20px">${esc(t("verifying"))}</div>`;
+  try{
+    const res=await apiCall({action:"googleLogin",idToken:resp.credential});
+    if(!res.success) return renderLogin(res.message||"Google Sign-In failed.");
+    finishLogin(res);
+  }catch(e){ renderLogin(e.message); }
+}
+function startCooldown(){
+  clearInterval(resendTimer); resendRem=60;
+  const b=$("btnResend"); if(!b)return;
+  b.disabled=true; b.textContent=`${t("resendOtp")} (${resendRem}s)`;
+  resendTimer=setInterval(()=>{
+    resendRem--;
+    if(resendRem<=0){ clearInterval(resendTimer); if($("btnResend")){$("btnResend").disabled=false;$("btnResend").textContent=t("resendOtp");} }
+    else if($("btnResend")) $("btnResend").textContent=`${t("resendOtp")} (${resendRem}s)`;
+  },1000);
+}
+async function finishLogin(res){
+  session={
+    email:res.email, name:res.name||res.email, tier:res.tier,
+    isUnlimited:Boolean(res.isUnlimited), expiryDate:res.expiryDate||"",
+    dailyUsed:Number(res.dailyUsed)||0, maxDaily:res.maxDaily,
+    maxPerTest:Number(res.maxPerTest)||(res.tier==="PAID"?50:20),
+    sessionToken:res.sessionToken
+  };
+  store.set(STORAGE_KEY,{email:session.email,name:session.name,sessionToken:session.sessionToken});
+  renderWho(); startHeartbeat(); await loadInitial();
+}
+function renderWho(){
+  if(!session){ $("who").innerHTML=""; return; }
+  $("who").innerHTML=`<span><b>${esc(session.email)}</b><br>${esc(session.tier)} ${esc(t("planSuffix"))}</span><button class="hbtn" data-a="logout">${esc(t("logout"))}</button>`;
+  updateWatermark();
+}
+/* -------- 2. Dashboard & Catalog -------- */
+async function loadInitial(){
+  if(!session) return;
+  app.innerHTML=`<div class="card" style="text-align:center;padding:20px">${esc(t("loadingDash"))}</div>`;
+  try{
+    const res=await apiCall({action:"getInitialData",email:session.email,sessionToken:session.sessionToken});
+    if(handleAuthKick(res)) return;
+    if(!res.success) return app.innerHTML=`<div class="card"><div class="alert err">${esc(res.message)}</div><button class="p full" data-a="reload">${esc(t("retry"))}</button></div>`;
+    session.tier=res.tier; session.isUnlimited=Boolean(res.isUnlimited);
+    session.expiryDate=res.expiryDate||""; session.dailyUsed=Number(res.dailyUsed)||0;
+    session.maxDaily=res.maxDaily; session.maxPerTest=Number(res.maxPerTest)||(res.tier==="PAID"?50:20);
+    cat=res.catalog||{}; subCat=res.subCatalog||{}; examMeta=res.examRefs||null; prog=res.progress||{};
+    renderWho(); home();
+  }catch(e){
+    app.innerHTML=`<div class="card"><div class="alert err">${esc(e.message)}</div><button class="p full" data-a="reload">${esc(t("retry"))}</button></div>`;
+  }
+}
+function planNoticeHtml(){
+  if(session.tier==="PAID"){
+    return `<div class="plan-box">
+      <div class="plan-head"><strong>${esc(t("paidPlanHead"))}</strong><span class="tag okt">${esc(t("upToQs",{n:session.maxPerTest}))}</span></div>
+      <div style="color:var(--mut)">${esc(t("solvedToday"))} <strong>${session.dailyUsed}</strong> ${esc(t("noDailyLim"))}${session.expiryDate?" • "+esc(t("validTill"))+" <strong>"+esc(session.expiryDate)+"</strong>":""}</div>
+    </div>`;
+  }
+  const maxD=Number(session.maxDaily)||80, used=Number(session.dailyUsed)||0, rem=Math.max(0,maxD-used);
+  const pct=Math.min(100,Math.round(used/maxD*100));
+  return `<div class="plan-box">
+    <div class="plan-head">
+      <strong>${esc(t("freePlanHead",{m:session.maxPerTest,u:used,d:maxD,r:rem}))}</strong>
+      <button type="button" class="plan-toggle" data-a="plantog">${esc(planOpen?t("hideDet"):t("upgDet"))}</button>
+    </div>
+    <div class="qbar"><i style="width:${pct}%;background:${rem===0?"var(--r)":"var(--m)"}"></i></div>
+    ${planOpen?`<ol class="plan-steps"><li>${t("upgStep1")}</li><li>${esc(t("upgStep2"))}</li><li>${esc(t("upgStep3"))}</li></ol>`:""}
+  </div>`;
+}
+function getAvailYears(){
+  const m=examMeta&&examMeta[S.paper]&&examMeta[S.paper][S.unit];
+  if(!m) return [];
+  const yrs={};
+  Object.entries(m).forEach(([ref,c])=>{ const y=parseExamRef(ref).year; yrs[y]=(yrs[y]||0)+Number(c||0); });
+  return Object.keys(yrs).sort((a,b)=>a==="N/A"?1:b==="N/A"?-1:b.localeCompare(a)).map(y=>({v:y,l:`${y} (${yrs[y]})`}));
+}
+function getAvailSessions(ySel){
+  const m=examMeta&&examMeta[S.paper]&&examMeta[S.paper][S.unit];
+  if(!m) return [];
+  const ss={};
+  Object.entries(m).forEach(([ref,c])=>{
+    const info=parseExamRef(ref);
+    if(ySel&&info.year!==ySel) return;
+    ss[info.session]=(ss[info.session]||0)+Number(c||0);
+  });
+  return Object.keys(ss).sort((a,b)=>a==="N/A"?1:b==="N/A"?-1:a.localeCompare(b)).map(s=>({v:s,l:`${s} (${ss[s]})`}));
+}
+function home(){
+  clearInterval(timer); T=null; R=null; syncStaticUI();
+  const papers=Object.keys(cat).sort();
+  if(!papers.length){ app.innerHTML=`${langTipBox()}${planNoticeHtml()}<div class="card">${esc(t("noQBank"))}</div>`; return; }
+  if(!cat[S.paper]) S.paper=papers[0];
+  const units=Object.keys(cat[S.paper]).sort();
+  if(!cat[S.paper][S.unit]) S.unit=units[0];
+  const topicsObj=cat[S.paper][S.unit], p=prog[S.paper];
+  const best=p&&p.history&&p.history.length?Math.max(...p.history.map(x=>x.accuracy)):0;
+  const yrs=getAvailYears(), sess=getAvailSessions(S.year||"");
+  const presets=session.tier==="PAID"?[10,20,30,40,50]:[5,10,15,20];
+  const opts=a=>a.map(x=>`<option value="${esc(x)}" ${x===S.paper||x===S.unit?"selected":""}>${esc(x)}</option>`).join("");
+  app.innerHTML=`${langTipBox()}${planNoticeHtml()}
+  <div class="card"><h2>${esc(t("perfDash"))}</h2>
+    <div class="tabs">${papers.map(x=>`<button class="${x===S.paper?"p":""}" data-a="dash" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <div class="dash">
+      <div class="ring" style="--v:${p?p.avgAccuracy:0}"><div><b>${p?p.avgAccuracy:0}%</b>${esc(t("accuracy"))}</div></div>
+      <div class="tiles"><div><b>${p?p.tests:0}</b>${esc(t("testsTaken"))}</div><div><b>${p?p.avgScore:0}</b>${esc(t("avgScore"))}</div><div><b>${best}%</b>${esc(t("bestAcc"))}</div></div>
+    </div>
+    ${p&&p.history&&p.history.length?`<h3>${esc(t("recentTests"))}</h3><div class="chart">${p.history.slice().reverse().map(x=>`<div><b>${x.accuracy}%</b><i style="height:${Math.max(3,x.accuracy*.8)}px"></i><span>${esc(x.date)}<br>${x.score}/${x.total}</span></div>`).join("")}</div>`:`<p class="empty">${esc(t("noTestsYet"))}</p>`}
   </div>
-
-  <!-- ================= 2. मुख्य ऐप शेल (डैशबोर्ड / क्विज़ / रिजल्ट) ================= -->
-  <div id="appShell" class="container hidden">
-    <div class="topbar">
-      <div class="brand">
-        <h1>🎓 UGC NET PYQ टेस्ट प्लेटफ़ॉर्म</h1>
-        <small id="hdrEmail">-</small>
-      </div>
-      <div class="user-meta">
-        <span id="hdrTierBadge" class="badge badge-free">FREE PLAN</span>
-        <button id="btnLogout" type="button" class="btn btn-red btn-sm">लॉगआउट</button>
-      </div>
+  <div class="card"><h2>${esc(t("startNew"))}</h2>
+    <div class="grid2">
+      <div><label>${esc(t("paper"))}<select id="paper">${opts(papers)}</select></label></div>
+      <div><label>${esc(t("unit"))}<select id="unit">${opts(units)}</select></label></div>
     </div>
-
-    <div id="globalAlert" class="alert"></div>
-
-    <!-- ===== डैशबोर्ड व्यू ===== -->
-    <div id="view-dashboard">
-      <!-- प्लान और दैनिक सीमा कार्ड -->
-      <div class="card">
-        <div class="row-actions" style="margin-top:0;">
-          <div>
-            <h3 id="planTitle" style="margin-bottom:4px;">आपका प्लान</h3>
-            <div id="planDesc" class="muted">डेटा लोड हो रहा है...</div>
-          </div>
-          <button id="btnRefreshData" type="button" class="btn btn-outline btn-sm">🔄 रिफ्रेश</button>
-        </div>
-        <div id="quotaBarBox" class="quota-bar-wrap hidden">
-          <div id="quotaBarFill" class="quota-bar-fill"></div>
-        </div>
-      </div>
-
-      <!-- टेस्ट चयन कार्ड -->
-      <div class="card">
-        <h2>📝 नया अभ्यास टेस्ट शुरू करें</h2>
-        <div class="grid-2">
-          <div>
-            <label for="selPaper">पेपर चुनें (Paper)</label>
-            <select id="selPaper"></select>
-          </div>
-          <div>
-            <label for="selUnit">इकाई चुनें (Unit)</label>
-            <select id="selUnit"></select>
-          </div>
-        </div>
-
-        <div class="row-actions" style="margin-top:10px; margin-bottom:4px;">
-          <label style="margin:0;">टॉपिक चुनें (एक या अधिक)</label>
-          <div style="display:flex; gap:6px;">
-            <button id="btnSelectAllTopics" type="button" class="btn btn-outline btn-sm">सभी चुनें</button>
-            <button id="btnClearTopics" type="button" class="btn btn-outline btn-sm">हटाएँ</button>
-          </div>
-        </div>
-        <div id="topicsBox" class="topics-box"></div>
-
-        <div class="grid-3" style="margin-top:8px;">
-          <div>
-            <label for="selYear">परीक्षा वर्ष (वैकल्पिक)</label>
-            <select id="selYear"><option value="">सभी वर्ष</option></select>
-          </div>
-          <div>
-            <label for="selSession">सत्र / माह (वैकल्पिक)</label>
-            <select id="selSession"><option value="">सभी सत्र</option></select>
-          </div>
-          <div>
-            <label for="selCount">प्रश्नों की संख्या</label>
-            <select id="selCount"></select>
-          </div>
-        </div>
-
-        <div id="limitNotice" class="alert warn" style="margin-top:12px; margin-bottom:0;"></div>
-
-        <button id="btnStartQuiz" type="button" class="btn btn-green btn-block" style="margin-top:14px; padding:11px;">
-          🚀 टेस्ट शुरू करें
-        </button>
-      </div>
-
-      <!-- यूज़र प्रगति कार्ड -->
-      <div class="card">
-        <h2>📈 आपकी प्रगति (पिछले टेस्ट)</h2>
-        <div id="progressBox" class="muted">अभी तक कोई टेस्ट रिकॉर्ड नहीं है।</div>
-      </div>
+    <div class="grid2">
+      <div><label>${esc(t("yearOpt"))}<select id="yearSel"><option value="">${esc(t("allYears"))}</option>${yrs.map(o=>`<option value="${esc(o.v)}" ${o.v===S.year?"selected":""}>${esc(o.l)}</option>`).join("")}</select></label></div>
+      <div><label>${esc(t("sessOpt"))}<select id="sessSel"><option value="">${esc(t("allSess"))}</option>${sess.map(o=>`<option value="${esc(o.v)}" ${o.v===S.session?"selected":""}>${esc(o.l)}</option>`).join("")}</select></label></div>
     </div>
-
-    <!-- ===== क्विज़ व्यू (सुरक्षित + एंटी-कॉपी + डायनामिक वॉटरमार्क) ===== -->
-    <div id="view-quiz" class="hidden quiz-protected">
-      <div id="quizWatermark" class="watermark-layer" aria-hidden="true"></div>
-      <div class="quiz-content">
-        <div id="quizTtlWarn" class="alert warn"></div>
-        <div class="card" style="padding:12px 14px;">
-          <div class="row-actions" style="margin-top:0;">
-            <div>
-              <strong id="quizHeaderTitle">टेस्ट</strong>
-              <div class="muted" id="quizCounter">प्रश्न 1 / 20</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span class="badge" style="background:#e2e8f0; color:#0f172a;">⏱️ <span id="quizTimer">00:00</span></span>
-              <button id="btnSubmitQuiz" type="button" class="btn btn-green btn-sm">✅ टेस्ट सबमिट करें</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="quiz-layout">
-          <div class="card">
-            <div class="q-meta">
-              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                <span id="qBadgeTopic" class="badge" style="background:#eff6ff; color:#1d4ed8;">Topic</span>
-                <span id="qBadgeRef" class="badge" style="background:#f1f5f9; color:#475569;">Ref</span>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button id="btnTranslate" type="button" class="btn btn-outline btn-sm">🌐 हिंदी अनुवाद</button>
-                <button id="btnOpenReport" type="button" class="btn btn-outline btn-sm">🚩 रिपोर्ट</button>
-              </div>
-            </div>
-            <div id="qText" class="q-text"></div>
-            <div id="optList" class="opt-list"></div>
-            <div class="row-actions">
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button id="btnPrevQ" type="button" class="btn btn-outline btn-sm">⬅️ पिछला</button>
-                <button id="btnMarkReview" type="button" class="btn btn-amber btn-sm">🔖 समीक्षा हेतु</button>
-                <button id="btnClearResp" type="button" class="btn btn-outline btn-sm">साफ़ करें</button>
-              </div>
-              <button id="btnNextQ" type="button" class="btn btn-sm">अगला ➡️</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>🗂️ प्रश्न पैनल</h3>
-            <div id="qPalette" class="palette-grid"></div>
-            <div class="muted" style="margin-top:10px; font-size:11.5px; line-height:1.6;">
-              🟩 उत्तर दिया गया &nbsp;|&nbsp; 🟧 समीक्षा हेतु &nbsp;|&nbsp; ⬜ शेष
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="row" style="margin-bottom:4px"><b>${esc(t("selTopics"))}</b><span><button data-a="all" style="min-height:28px;padding:2px 9px;font-size:12px">${esc(t("selAll"))}</button> <button data-a="none" style="min-height:28px;padding:2px 9px;font-size:12px">${esc(t("clrAll"))}</button></span></div>
+    <div class="list" id="topicList">${Object.entries(topicsObj).map(([n,c],i)=>`<label><input type="checkbox" value="${esc(n)}" checked>${i+1}. ${esc(n)}<b>${c}</b></label>`).join("")}</div>
+    <div id="subTopicWrap" class="hidden" style="margin-top:8px">
+      <div class="row" style="margin-bottom:4px"><b>${esc(t("selSub"))}</b><span><button data-a="subAll" style="min-height:28px;padding:2px 9px;font-size:12px">${esc(t("allBtn"))}</button> <button data-a="subNone" style="min-height:28px;padding:2px 9px;font-size:12px">${esc(t("clrBtn"))}</button></span></div>
+      <div class="list" id="subTopicList"></div>
     </div>
-
-    <!-- ===== रिजल्ट एवं उत्तर-कुंजी समीक्षा व्यू ===== -->
-    <div id="view-result" class="hidden quiz-protected">
-      <div id="resultWatermark" class="watermark-layer" aria-hidden="true"></div>
-      <div class="quiz-content">
-        <div class="card">
-          <div class="row-actions" style="margin-top:0; margin-bottom:12px;">
-            <h2 style="margin:0;">🏆 टेस्ट परिणाम</h2>
-            <button id="btnBackDash" type="button" class="btn btn-sm">🏠 डैशबोर्ड पर वापस जाएँ</button>
-          </div>
-          <div class="grid-4">
-            <div class="stat-box"><b id="resScore" style="color:var(--primary);">0/0</b><span>कुल स्कोर</span></div>
-            <div class="stat-box"><b id="resRight" style="color:var(--green);">0</b><span>सही उत्तर</span></div>
-            <div class="stat-box"><b id="resWrong" style="color:var(--red);">0</b><span>गलत उत्तर</span></div>
-            <div class="stat-box"><b id="resAcc" style="color:var(--amber);">0%</b><span>सटीकता (Accuracy)</span></div>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:14px;">
-            <button type="button" class="btn btn-sm rev-filter" data-f="ALL">सभी प्रश्न</button>
-            <button type="button" class="btn btn-outline btn-sm rev-filter" data-f="RIGHT">सही</button>
-            <button type="button" class="btn btn-outline btn-sm rev-filter" data-f="WRONG">गलत</button>
-            <button type="button" class="btn btn-outline btn-sm rev-filter" data-f="SKIP">छोड़े गए</button>
-          </div>
-        </div>
-        <div id="reviewList"></div>
-      </div>
+    <div class="grid2" style="margin-top:8px;align-items:end">
+      <div><label>${esc(t("numQs"))}<select id="qCount">${presets.filter(n=>n<=session.maxPerTest).map(n=>`<option value="${n}" ${n===session.maxPerTest?"selected":""}>${n} ${esc(t("qUnit"))}</option>`).join("")}</select></label></div>
+      <p id="info" style="font-size:12.5px;color:var(--mut);padding-bottom:10px"></p>
     </div>
+    <button id="start" class="p full" data-a="start">${esc(t("startNew"))}</button>
+  </div>`;
+  renderSubTopics();
+}
+const pickedTopics=()=>[...document.querySelectorAll("#topicList input:checked")].map(x=>x.value);
+const pickedSubTopics=()=>[...document.querySelectorAll("#subTopicList input:checked")].map(x=>x.value);
+function renderSubTopics(){
+  const wrap=$("subTopicWrap"), list=$("subTopicList");
+  if(!wrap||!list) return;
+  const tSel=pickedTopics(), subMap={};
+  const unitSubs=(subCat[S.paper]&&subCat[S.paper][S.unit])||{};
+  tSel.forEach(tp=>{
+    const obj=unitSubs[tp];
+    if(obj) Object.entries(obj).forEach(([st,c])=>{ if(st&&st!=="General") subMap[st]=(subMap[st]||0)+c; });
+  });
+  const keys=Object.keys(subMap).sort();
+  if(!keys.length){ wrap.classList.add("hidden"); list.innerHTML=""; }
+  else {
+    wrap.classList.remove("hidden");
+    list.innerHTML=keys.map((k,i)=>`<label><input type="checkbox" value="${esc(k)}" checked>${i+1}. ${esc(k)}<b>${subMap[k]}</b></label>`).join("");
+  }
+  updateStartBtn();
+}
+function updateStartBtn(){
+  const total=pickedTopics().reduce((a,n)=>a+(cat[S.paper][S.unit][n]||0),0);
+  const req=Number($("qCount")?$("qCount").value:session.maxPerTest)||session.maxPerTest;
+  const rem=session.isUnlimited?req:Math.max(0,(Number(session.maxDaily)||80)-(Number(session.dailyUsed)||0));
+  const n=Math.min(req,total,rem);
+  if($("info")) $("info").textContent=t("availInfo",{t:total,m:session.maxPerTest});
+  if($("start")){
+    $("start").textContent=rem===0?t("dailyLimReached"):t("startBtn",{n,min:Math.ceil(n*1.5)});
+    $("start").disabled=!n||rem===0;
+  }
+}
+/* -------- 3. Quiz Engine -------- */
+async function startQuiz(){
+  const topics=pickedTopics(), subTopics=pickedSubTopics();
+  if(!topics.length) return showToast(t("pickTopic"));
+  const count=Number($("qCount")?$("qCount").value:session.maxPerTest)||session.maxPerTest;
+  app.innerHTML=`<div class="card" style="text-align:center;padding:20px">${esc(t("loadingQs"))}</div>`;
+  try{
+    const res=await apiCall({
+      action:"getQuestions", email:session.email, sessionToken:session.sessionToken,
+      paper:S.paper, unit:S.unit, topics, subTopics, year:S.year, session:S.session, count
+    });
+    if(handleAuthKick(res)) return;
+    if(!res.success) return app.innerHTML=`<div class="card"><div class="alert warn">${esc(res.message)}</div><button class="p full" data-a="home">${esc(t("backDash"))}</button></div>`;
+    if(!res.questions||!res.questions.length) return app.innerHTML=`<div class="card"><h2>${esc(t("noQFound"))}</h2><p style="margin-bottom:10px">${esc(t("noQMatch"))}</p><button class="p" data-a="home">${esc(t("back"))}</button></div>`;
+    session.dailyUsed=Number(res.dailyUsed)||session.dailyUsed;
+    const mins=Math.ceil(res.questions.length*1.5);
+    T={testId:res.testId,paper:S.paper,unit:S.unit,qs:res.questions,ans:{},mark:{},seen:{},scratch:{},i:0,mins,end:Date.now()+mins*6e4};
+    if(hiMode) await ensureTranslations([T.qs[0]]);
+    clearInterval(timer); quiz(); timer=setInterval(tick,500); tick();
+  }catch(e){
+    app.innerHTML=`<div class="card"><div class="alert err">${esc(e.message)}</div><button class="p full" data-a="home">${esc(t("back"))}</button></div>`;
+  }
+}
+const left=()=>Math.max(0,Math.round((T.end-Date.now())/1000));
+const clock=s=>String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function tick(){ if(!T)return; const s=left(); if($("time"))$("time").textContent="⏱ "+clock(s); if(!s) submitQuiz(); }
+function quiz(){
+  const i=T.i, q=T.qs[i], n=T.qs.length, done=Object.keys(T.ans).length;
+  const pct=Math.round((i+1)/n*100), p=parseQuestion(q.question), exRef=formatExamRef(q.examRef);
+  const tCls=p.type==="match"?"match":p.type==="chronology"?"chrono":p.type==="assertion_reason"?"ar":p.type==="statements"?"stmt":"";
+  T.seen[i]=1;
+  syncStaticUI();
+  app.innerHTML=`<div class="card">
+    <div class="qhead">
+      <div class="qhead-l"><span class="tag dark">Q ${i+1}/${n}</span><span class="tag">${esc(t("answered"))} ${done}/${n}</span></div>
+      <div class="qhead-r"><div class="pct-ico" style="--v:${pct}"><span>${pct}%</span></div><b id="time">⏱ ${clock(left())}</b></div>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="meta-top">
+      <span class="tag topic">${esc(q.topic)}</span>
+      ${q.subTopic&&q.subTopic!=="General"?`<span class="tag topic" style="background:var(--surf);color:var(--mut);border-color:var(--line)">${esc(q.subTopic)}</span>`:""}
+      <span class="tag type ${tCls}">${esc(I18N[lang].types[p.type])}</span>
+    </div>
+    <div class="qbody">${renderQBody(q,p,true,i)}</div>
+    <div>${K.map((k,idx)=>`<button type="button" class="opt ${T.ans[i]===k?"sel":""}" data-a="ans" data-v="${k}"><span class="opt-id">${k}</span><span class="opt-body">${renderOptBody(q.options[k],p,idx)}${hiSpan(q,idx+1)}</span></button>`).join("")}</div>
+    <div class="nav">
+      <button data-a="go" data-v="${i-1}" ${i?"":"disabled"}>${esc(t("prev"))}</button>
+      <button data-a="clear">${esc(t("clear"))}</button>
+      <button data-a="mark">${esc(T.mark[i]?t("unmark"):t("mark"))}</button>
+      <button class="p" data-a="go" data-v="${i+1}" ${i<n-1?"":"disabled"}>${esc(t("next"))}</button>
+    </div>
+    <div class="meta-bot"><span class="qid">ID: ${esc(q.id)}</span><span class="tag ${exRef==="N/A"?"na":"exam"}">${esc(exRef)}</span></div>
+    <div class="row" style="margin-bottom:2px">
+      <span class="legend"><i style="background:var(--g)"></i>${esc(t("legAns"))}<i style="background:var(--v)"></i>${esc(t("legMark"))}<i style="background:var(--r)"></i>${esc(t("legSkip"))}</span>
+      <button class="g" data-a="ask" style="min-height:34px;padding:5px 12px;font-size:13px">${esc(t("submitTest"))}</button>
+    </div>
+    <div class="pal">${T.qs.map((_,j)=>`<button data-a="go" data-v="${j}" class="${T.mark[j]?"mark":T.ans[j]?"done":T.seen[j]?"seen":""} ${j===i?"cur":""}">${j+1}</button>`).join("")}</div>
+  </div>`;
+}
+/* -------- 4. Server-Graded Submit & Review -------- */
+async function submitQuiz(){
+  if(!T||!session) return;
+  clearInterval(timer); $("modal").style.display="none";
+  const used=Math.max(0,T.mins*60-left()), snap=T;
+  const responses=snap.qs.map((q,i)=>({id:q.id,chosen:snap.ans[i]||""}));
+  app.innerHTML=`<div class="card" style="text-align:center;padding:20px">${esc(t("grading"))}</div>`;
+  try{
+    const res=await apiCall({
+      action:"submitQuiz", email:session.email, sessionToken:session.sessionToken,
+      testId:snap.testId, paper:snap.paper, unit:snap.unit, responses
+    });
+    if(handleAuthKick(res)) return;
+    if(!res.success) return app.innerHTML=`<div class="card"><div class="alert err">${esc(res.message)}</div><button class="p full" data-a="home">${esc(t("backDash"))}</button></div>`;
+    if(res.progress) prog=res.progress;
+    const graded=res.graded||{};
+    const rows=snap.qs.map((q,i)=>{
+      const a=snap.ans[i]||"", corrKeys=normAns(graded[q.id]);
+      const st=!corrKeys.length?(!a?"skip":"nokey"):!a?"skip":corrKeys.includes(a)?"right":"wrong";
+      return {q,a,corrKeys,st};
+    });
+    const c=s=>rows.filter(r=>r.st===s).length, right=c("right"), wrong=c("wrong"), naCnt=rows.filter(r=>!r.corrKeys.length).length;
+    R={rows,right,wrong,skip:c("skip"),naCnt,acc:right+wrong?Math.round(right/(right+wrong)*100):0,used,mins:snap.mins,stats:res.stats||{}};
+    T=null; filter="all";
+    if(hiMode) await ensureTranslations(R.rows.map(r=>r.q));
+    result();
+  }catch(e){
+    app.innerHTML=`<div class="card"><div class="alert err">${esc(e.message)}</div><button class="p full" data-a="home">${esc(t("backDash"))}</button></div>`;
+  }
+}
+function result(){
+  syncStaticUI();
+  const topics={}; R.rows.forEach(r=>{const tp=topics[r.q.topic]||=[0,0,0];tp[0]++;if(r.st==="right")tp[1]++;if(r.st==="wrong")tp[2]++;});
+  const n=R.rows.length, F={all:[t("fAll"),n],wrong:[t("fWrong"),R.wrong],right:[t("fRight"),R.right],skip:[t("fSkip"),R.skip],nokey:[t("fNa"),R.naCnt]};
+  app.innerHTML=`<div class="card" id="review">
+    <h2 style="margin-bottom:4px">${esc(t("analysis"))}</h2>
+    <p style="font-size:12.5px;color:var(--mut)">${esc(t("timeLbl"))} ${clock(R.used)} / ${clock(R.mins*60)} • ${esc(t("saved"))}</p>
+    <div class="stats">${[[t("sQs"),n],[t("sRight"),R.right],[t("sWrong"),R.wrong],[t("sSkip"),R.skip],[t("sNa"),R.naCnt],[t("sAcc"),R.acc+"%"]].map(x=>`<div><b>${x[1]}</b>${esc(x[0])}</div>`).join("")}</div>
+    <h2 style="margin-top:8px">${esc(t("topicPerf"))}</h2>
+    <div class="scroll"><table class="rtbl"><tr><th>${esc(t("thTopic"))}</th><th>${esc(t("thTot"))}</th><th>${esc(t("thCor"))}</th><th>${esc(t("thWrg"))}</th><th>${esc(t("thStat"))}</th></tr>
+    ${Object.entries(topics).map(([k,[a,b,c]])=>`<tr><td>${esc(k)}</td><td>${a}</td><td>${b}</td><td>${c}</td><td>${!(b+c)?"N/A":b/(b+c)>=.7?esc(t("good")):esc(t("revise"))}</td></tr>`).join("")}</table></div>
+    <div class="row" style="margin-top:8px"><button class="p full" data-a="home">${esc(t("backDash"))}</button></div>
+    <div class="rcontact">${t("rContact")}</div>
   </div>
-
-  <!-- ================= प्रश्न रिपोर्ट मोडल ================= -->
-  <div id="reportModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">🚩 प्रश्न में त्रुटि रिपोर्ट करें</h3>
-      <div id="repQidLabel" class="muted" style="margin-bottom:8px;"></div>
-      <label for="repReason">समस्या का प्रकार</label>
-      <select id="repReason">
-        <option value="Wrong Answer Key">गलत उत्तर कुंजी (Wrong Answer)</option>
-        <option value="Typo / Formatting">टाइपिंग या भाषा त्रुटि</option>
-        <option value="Incomplete Question">अधूरा प्रश्न या विकल्प</option>
-        <option value="Wrong Topic / Year">गलत यूनिट, टॉपिक या वर्ष</option>
-      </select>
-      <label for="repNote">अतिरिक्त विवरण (वैकल्पिक)</label>
-      <textarea id="repNote" rows="3" maxlength="300" placeholder="संक्षिप्त जानकारी लिखें..."></textarea>
-      <div class="row-actions">
-        <button id="btnCancelReport" type="button" class="btn btn-outline btn-sm">रद्द करें</button>
-        <button id="btnSubmitReport" type="button" class="btn btn-red btn-sm">रिपोर्ट भेजें</button>
+  <div class="card"><div class="row" style="margin:0"><h2 style="margin:0">${esc(t("qReview"))}</h2><span>${Object.entries(F).map(([k,[l,c]])=>`<button class="${filter===k?"p":""}" style="min-height:30px;padding:3px 9px;font-size:12px;margin:2px" data-a="filter" data-v="${k}">${esc(l)} (${c})</button>`).join("")}</span></div></div>
+  ${R.rows.map((r,i)=>{
+    if(filter==="nokey"&&r.corrKeys.length) return "";
+    if(filter!=="all"&&filter!=="nokey"&&filter!==r.st) return "";
+    const q=r.q, s=R.stats[q.id], p=parseQuestion(q.question), exRef=formatExamRef(q.examRef);
+    const stLbl=r.corrKeys.length?{right:t("sRight"),wrong:t("sWrong"),skip:t("sSkip"),nokey:"N/A"}[r.st]:"N/A";
+    const stCls=r.st==="right"?"okt":r.st==="wrong"?"not":!r.corrKeys.length?"na":"";
+    const corrTxt=r.corrKeys.length?r.corrKeys.map(k=>`${k} — ${plainOptText(q.options[k],p,K.indexOf(k))}`).join(" | "):"N/A";
+    return `<div class="card rc ${r.st}">
+      <div class="meta-top">
+        <span class="tag dark">Q ${i+1}/${n}</span><span class="tag ${stCls}">${esc(stLbl)}</span>
+        <span class="tag type">${esc(I18N[lang].types[p.type])}</span><span class="tag topic">${esc(q.topic)}</span>
+        ${q.subTopic&&q.subTopic!=="General"?`<span class="tag topic" style="background:var(--surf);color:var(--mut);border-color:var(--line)">${esc(q.subTopic)}</span>`:""}
       </div>
-    </div>
-  </div>
+      <div class="qbody">${renderQBody(q,p,false,i)}</div>
+      ${K.map((k,idx)=>{
+        const isCorr=r.corrKeys.includes(k), isMine=k===r.a;
+        const minePill=isMine?`<span class="opt-pill ${isCorr?"ok":r.corrKeys.length?"bad":"mine"}">${esc(t("yourAns"))}</span>`:"";
+        const corrPill=isCorr&&!isMine?`<span class="opt-pill ok">${esc(t("correctBadge"))}</span>`:"";
+        return `<div class="opt ${isCorr?"ok":isMine&&r.corrKeys.length?"no":isMine?"sel":""}" style="cursor:default"><span class="opt-id">${k}</span><span class="opt-body">${renderOptBody(q.options[k],p,idx)}${minePill}${corrPill}${hiSpan(q,idx+1)}</span></div>`;
+      }).join("")}
+      <p class="rev-ans"><strong>${esc(t("corrAnsLbl"))}</strong> ${esc(corrTxt)}</p>
+      ${s&&s.total?`<p class="peer">${esc(t("peerStat",{p:Math.round(s.correct/s.total*100),n:s.total}))}</p>`:""}
+      <div class="actions"><span class="qid" style="margin-right:auto">ID: ${esc(q.id)} &nbsp;<span class="tag ${exRef==="N/A"?"na":"exam"}">${esc(exRef)}</span></span>${search(q.question)}${flag(q.id)}</div>
+    </div>`;
+  }).join("")}`;
+}
+/* -------- Event Listeners -------- */
+document.addEventListener("click",async e=>{
+  if(e.target.classList.contains("mwrap")){ e.target.style.display="none"; return; }
+  const b=e.target.closest("[data-a]"); if(!b) return;
+  const a=b.dataset.a, v=b.dataset.v;
+  if(a==="theme") toggleTheme();
+  else if(a==="fs") setFS(Number(v));
+  else if(a==="langToggle") toggleLanguage();
+  else if(a==="plantog"){ planOpen=!planOpen; home(); }
+  else if(a==="terms") $("tmodal").style.display="grid";
+  else if(a==="tclose") $("tmodal").style.display="none";
+  else if(a==="sendOtp"||a==="resendOtp"){
+    const em=a==="resendOtp"?otpEmail:($("loginEmail")?$("loginEmail").value.trim().toLowerCase():"");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return renderLogin("Please enter a valid email address.");
+    b.disabled=true; b.textContent=t("sendingOtp");
+    try{
+      const res=await apiCall({action:"requestEmailOtp",email:em});
+      if(!res.success) return renderLogin(res.message||"Failed to send OTP.");
+      otpEmail=em;
+      $("stepEmail").classList.add("hidden"); $("stepOtp").classList.remove("hidden");
+      $("otpTo").textContent=t("otpSentTo")+" "+em; $("loginOtp").focus();
+      startCooldown();
+    }catch(err){ renderLogin(err.message); }
+  }
+  else if(a==="chgEmail"){ clearInterval(resendTimer); renderLogin(); }
+  else if(a==="verifyOtp"){
+    const otp=$("loginOtp")?$("loginOtp").value.trim():"";
+    if(!/^\d{6}$/.test(otp)) return showToast("Enter a valid 6-digit OTP.");
+    b.disabled=true; b.textContent=t("verifying");
+    try{
+      const res=await apiCall({action:"verifyEmailOtp",email:otpEmail,otp});
+      if(!res.success){ b.disabled=false; b.textContent=t("verifyBtn"); return showToast(res.message||"Invalid OTP."); }
+      finishLogin(res);
+    }catch(err){ b.disabled=false; b.textContent=t("verifyBtn"); showToast(err.message); }
+  }
+  else if(a==="logout"){
+    if(T&&!confirm(t("leaveConfirm"))) return;
+    const s=session; forceLogout(t("loggedOut"));
+    if(s) apiCall({action:"logout",email:s.email,sessionToken:s.sessionToken}).catch(()=>{});
+  }
+  else if(a==="reload") loadInitial();
+  else if(a==="dash"){ S.paper=v; home(); }
+  else if(a==="all"||a==="none"){ document.querySelectorAll("#topicList input").forEach(x=>x.checked=a==="all"); renderSubTopics(); }
+  else if(a==="subAll"||a==="subNone"){ document.querySelectorAll("#subTopicList input").forEach(x=>x.checked=a==="subAll"); updateStartBtn(); }
+  else if(a==="start") startQuiz();
+  else if(a==="home") loadInitial();
+  else if(a==="ans"){ T.ans[T.i]=v; quiz(); }
+  else if(a==="clear"){ delete T.ans[T.i]; quiz(); }
+  else if(a==="mark"){ T.mark[T.i]=!T.mark[T.i]; quiz(); }
+  else if(a==="chk"){ e.stopPropagation(); T.scratch[T.i]=T.scratch[T.i]||{}; T.scratch[T.i][v]=((T.scratch[T.i][v]||0)+1)%3; quiz(); }
+  else if(a==="go"){
+    T.i=+v;
+    if(hiMode) await ensureTranslations([T.qs[T.i]]);
+    quiz();
+  }
+  else if(a==="ask"){ $("mtext").textContent=t("askSub",{a:Object.keys(T.ans).length,n:T.qs.length}); $("modal").style.display="grid"; }
+  else if(a==="close") $("modal").style.display="none";
+  else if(a==="yes") submitQuiz();
+  else if(a==="filter"){ filter=v; result(); }
+  else if(a==="report"){ reportId=v; $("rnote").value=$("rmsg").textContent=""; $("rsend").disabled=false; $("rmodal").style.display="grid"; }
+  else if(a==="rclose") $("rmodal").style.display="none";
+  else if(a==="rsend"){
+    b.disabled=true; $("rmsg").textContent=t("rSending");
+    const issueType = $("rwhy").value;
+    const noteText = $("rnote").value.trim();
+    try{
+      // Question Processor शीट (Issues_Complaints) में भी सुरक्षित रूप से दर्ज करें
+      const qpPromise = reportOrEditQuestion("reportIssue", {
+        qid: reportId,
+        sheetName: S.paper || "",
+        issueType: issueType,
+        description: noteText || issueType,
+        reportedBy: (session && session.email) ? session.email : "Anonymous Student"
+      }).catch(() => ({success:false}));
 
-  <script>
-    "use strict";
-
-    /* ============================================================
-     * कॉन्फ़िगरेशन (यहाँ केवल अपनी पब्लिक सेटिंग्स डालें)
-     * ============================================================ */
-    // 1) Google Cloud Console से मिला अपना OAuth 2.0 Web Client ID यहाँ डालें
-    //    (यही Client ID आपके Code.gs के CONFIG.GOOGLE_CLIENT_ID में भी होना चाहिए)
-    const GOOGLE_CLIENT_ID = "214129965377-de9p7snesgs3kr391vc4rbda7hilt51l.apps.googleusercontent.com";
-
-    // 2) यदि आप यह index.html Google Apps Script के अंदर चला रहे हैं, तो इसे खाली ("") रखें।
-    //    यदि GitHub Pages / बाहरी वेबसाइट पर होस्ट कर रहे हैं, तो यहाँ Apps Script का /exec URL डालें।
-    const EXTERNAL_API_URL = "https://script.google.com/macros/s/AKfycbyf5geaueNdfRGk0uFLG1qs9-5w0Q24c1sd8yVgvtOemJ4YPBlgE-uQqVMejNoWmHBoBw/exec";
-
-    const STORAGE_KEY = "pyq_secure_session_v4";
-    const TEST_TTL_WARN_SECONDS = 6600; // 110 मिनट पर चेतावनी (सर्वर TTL: 120 मिनट)
-
-    // फॉल-सेफ स्टोरेज (प्राइवेट/सैंडबॉक्स ब्राउज़र में भी क्रैश नहीं होगा)
-    // सुरक्षा: केवल email, name और sessionToken ही स्टोर होते हैं — tier/quota हमेशा सर्वर से आते हैं।
-    const safeStore = (() => {
-      let mem = null;
-      return {
-        get() {
-          try { return localStorage.getItem(STORAGE_KEY) || mem; }
-          catch (e) { return mem; }
-        },
-        set(sessObj) {
-          const minimal = JSON.stringify({
-            email: sessObj.email,
-            name: sessObj.name || "",
-            sessionToken: sessObj.sessionToken
-          });
-          mem = minimal;
-          try { localStorage.setItem(STORAGE_KEY, minimal); } catch (e) {}
-        },
-        clear() {
-          mem = null;
-          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        }
-      };
-    })();
-
-    function createEmptyQuizState() {
-      return {
-        active: false,
-        submitting: false,
-        testId: "",
-        paper: "",
-        unit: "",
-        questions: [],
-        index: 0,
-        answers: {},      // qid -> "A"|"B"|"C"|"D"
-        review: {},       // qid -> true
-        hindiCache: {},   // qid -> { q, A, B, C, D }
-        hindiOn: {},      // qid -> bool
-        timerInt: null,
-        seconds: 0
-      };
-    }
-
-    const state = {
-      session: null,
-      catalog: {},
-      examRefs: {},
-      progress: {},
-      otpEmail: "",
-      resendTimer: null,
-      resendRemaining: 0,
-      hbTimer: null,
-      gisInitialized: false,
-      reportQid: "",
-      watermarkBgUrl: "",
-      watermarkObserver: null,
-      quiz: createEmptyQuizState(),
-      lastResult: null    // { questions, answers, graded, stats, hindiCache, reviewHiOn, filter }
-    };
-
-    const $ = id => document.getElementById(id);
-
-    function escHtml(s) {
-      return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function showAlert(elId, text, type) {
-      const el = $(elId);
-      if (!el) return;
-      if (!text) {
-        el.className = "alert";
-        el.textContent = "";
-        return;
+      let mainRes = null;
+      if((typeof google!=="undefined" && google.script && google.script.run) || EXTERNAL_API_URL.trim()){
+        mainRes = await apiCall({action:"reportQuestion",email:session.email,sessionToken:session.sessionToken,qid:reportId,reason:issueType,note:noteText});
       }
-      el.textContent = text;
-      el.className = "alert show " + (type || "err");
-    }
-
-    /* ============================================================
-     * सर्वर API कॉल (Pure GAS: google.script.run.clientApi + बाहरी fetch)
-     * ============================================================ */
-    function apiCall(payload) {
-      return new Promise((resolve, reject) => {
-        if (typeof google !== "undefined" && google.script && google.script.run) {
-          google.script.run
-            .withSuccessHandler(res => resolve(res || { success: false, message: "सर्वर से खाली उत्तर मिला।" }))
-            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : "सर्वर से संपर्क टूट गया।")))
-            .clientApi(payload);
-        } else if (EXTERNAL_API_URL.trim()) {
-          fetch(EXTERNAL_API_URL.trim(), {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          })
-            .then(r => {
-              if (!r.ok) throw new Error("सर्वर त्रुटि (" + r.status + ")");
-              return r.json();
-            })
-            .then(resolve)
-            .catch(() => reject(new Error("नेटवर्क त्रुटि। कृपया इंटरनेट या Web App URL जाँचें।")));
-        } else {
-          reject(new Error("यह पेज Google Apps Script Web App के अंदर या EXTERNAL_API_URL के माध्यम से चलता है।"));
-        }
-      });
-    }
-
-    function handleAuthErrorIfNeeded(res) {
-      if (!res || res.success) return false;
-      const kickCodes = ["SESSION_KICKED", "SESSION_INVALID", "BLOCKED", "EXPIRED", "TIER_CHANGED", "NOT_FOUND"];
-      if (kickCodes.indexOf(res.code) !== -1) {
-        forceLocalLogout(res.message || "आपका सेशन समाप्त हो गया है। कृपया पुनः लॉगिन करें।");
-        return true;
-      }
-      return false;
-    }
-
-    function wipeSensitiveMemoryAndDom() {
-      state.catalog = {};
-      state.examRefs = {};
-      state.progress = {};
-      state.quiz = createEmptyQuizState();
-      state.lastResult = null;
-      state.reportQid = "";
-      state.watermarkBgUrl = "";
-
-      ["qText", "optList", "qPalette", "reviewList", "progressBox", "topicsBox"].forEach(id => {
-        const el = $(id);
-        if (el) el.innerHTML = "";
-      });
-      ["quizWatermark", "resultWatermark"].forEach(id => {
-        const el = $(id);
-        if (el) el.style.backgroundImage = "none";
-      });
-      $("reportModal").classList.add("hidden");
-      showAlert("quizTtlWarn", "");
-      showAlert("globalAlert", "");
-    }
-
-    function forceLocalLogout(reasonMsg) {
-      stopHeartbeat();
-      stopQuizTimer();
-      disconnectWatermarkGuard();
-      state.session = null;
-      safeStore.clear();
-      wipeSensitiveMemoryAndDom();
-
-      try {
-        if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
-          google.accounts.id.disableAutoSelect();
-        }
-      } catch (e) {}
-
-      $("appShell").classList.add("hidden");
-      $("view-login").classList.remove("hidden");
-      $("bootLoader").classList.add("hidden");
-      $("loginFormBody").classList.remove("hidden");
-      resetLoginSteps();
-      initGoogleSignInIfAllowed();
-      if (reasonMsg) showAlert("loginAlert", reasonMsg, "warn");
-    }
-
-    /* ============================================================
-     * एंटी-चोरी सुरक्षा: रिपीटिंग SVG वॉटरमार्क + टैम्पर-गार्ड + कॉपी रोक
-     * ============================================================ */
-    function buildWatermarkDataUrl(email) {
-      const safeLabel = String(email || "Protected").replace(/[<>&"'`]/g, "").slice(0, 42);
-      const stamp = new Date().toLocaleDateString("en-IN");
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="170">' +
-        '<text x="140" y="75" text-anchor="middle" transform="rotate(-24 140 85)" ' +
-        'fill="rgba(15,23,42,0.065)" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">' +
-        safeLabel + '</text>' +
-        '<text x="140" y="96" text-anchor="middle" transform="rotate(-24 140 85)" ' +
-        'fill="rgba(15,23,42,0.05)" font-family="Segoe UI,Arial,sans-serif" font-size="11">' +
-        'UGC NET PYQ • ' + stamp + '</text>' +
-        '</svg>';
-      return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-    }
-
-    function applyWatermarks(email) {
-      state.watermarkBgUrl = buildWatermarkDataUrl(email);
-      ["quizWatermark", "resultWatermark"].forEach(id => {
-        const el = $(id);
-        if (el) {
-          el.style.display = "block";
-          el.style.visibility = "visible";
-          el.style.opacity = "0.9";
-          el.style.backgroundImage = state.watermarkBgUrl;
-        }
-      });
-      attachWatermarkGuard();
-    }
-
-    function disconnectWatermarkGuard() {
-      if (state.watermarkObserver) {
-        state.watermarkObserver.disconnect();
-        state.watermarkObserver = null;
-      }
-    }
-
-    function attachWatermarkGuard() {
-      disconnectWatermarkGuard();
-      if (typeof MutationObserver === "undefined") return;
-      const app = $("appShell");
-      if (!app) return;
-      state.watermarkObserver = new MutationObserver(() => {
-        if (!state.session || !state.watermarkBgUrl) return;
-        ["quizWatermark", "resultWatermark"].forEach(id => {
-          let el = $(id);
-          const parentId = id === "quizWatermark" ? "view-quiz" : "view-result";
-          const parent = $(parentId);
-          if (!parent) return;
-          if (!el) {
-            el = document.createElement("div");
-            el.id = id;
-            el.className = "watermark-layer";
-            el.setAttribute("aria-hidden", "true");
-            parent.insertBefore(el, parent.firstChild);
-          }
-          if (el.style.display === "none" || el.style.visibility === "hidden" || el.style.opacity === "0" || !el.style.backgroundImage) {
-            el.style.display = "block";
-            el.style.visibility = "visible";
-            el.style.opacity = "0.9";
-            el.style.backgroundImage = state.watermarkBgUrl;
-          }
-        });
-      });
-      state.watermarkObserver.observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
-    }
-
-    function isProtectedScreenActive() {
-      return !$("appShell").classList.contains("hidden") &&
-        (!$("view-quiz").classList.contains("hidden") || !$("view-result").classList.contains("hidden"));
-    }
-
-    document.addEventListener("contextmenu", e => {
-      if (isProtectedScreenActive() && !e.target.closest("input, textarea, select")) {
-        e.preventDefault();
-      }
-    });
-    document.addEventListener("copy", e => {
-      if (isProtectedScreenActive() && !e.target.closest("input, textarea")) {
-        e.preventDefault();
-      }
-    });
-    document.addEventListener("cut", e => {
-      if (isProtectedScreenActive() && !e.target.closest("input, textarea")) {
-        e.preventDefault();
-      }
-    });
-    document.addEventListener("dragstart", e => {
-      if (isProtectedScreenActive()) e.preventDefault();
-    });
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && !$("reportModal").classList.contains("hidden")) {
-        $("reportModal").classList.add("hidden");
-        return;
-      }
-      if (!isProtectedScreenActive()) return;
-      if (e.target.closest("input, textarea")) return;
-      const k = (e.key || "").toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && ["c", "u", "s", "p", "a"].indexOf(k) !== -1) {
-        e.preventDefault();
-      }
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].indexOf(k) !== -1) {
-        e.preventDefault();
-      }
-      if (e.key === "F12" || e.key === "PrintScreen") {
-        e.preventDefault();
-      }
-    });
-
-    // सक्रिय टेस्ट के दौरान गलती से पेज रिफ्रेश/बंद होने से बचाव (दैनिक कोटा बचाने हेतु)
-    window.addEventListener("beforeunload", e => {
-      if (state.quiz.active && !state.quiz.submitting) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    });
-
-    /* ============================================================
-     * लाइव हार्टबीट (सिंगल-डिवाइस लॉक एवं टियर सिंक)
-     * ============================================================ */
-    function startHeartbeat() {
-      stopHeartbeat();
-      state.hbTimer = setInterval(runHeartbeat, 30000);
-    }
-    function stopHeartbeat() {
-      if (state.hbTimer) {
-        clearInterval(state.hbTimer);
-        state.hbTimer = null;
-      }
-    }
-    async function runHeartbeat() {
-      if (!state.session) return;
-      try {
-        const res = await apiCall({
-          action: "heartbeat",
-          email: state.session.email,
-          sessionToken: state.session.sessionToken
-        });
-        if (handleAuthErrorIfNeeded(res)) return;
-        if (res.success && res.tier && state.session && res.tier !== state.session.tier && !state.quiz.active) {
-          loadInitialData();
-        }
-      } catch (e) {}
-    }
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && state.session) runHeartbeat();
-    });
-
-    /* ============================================================
-     * 1. Google Sign-In (OAuth 2.0) + Email OTP लॉगिन
-     * ============================================================ */
-    function isInsideGasSandboxIframe() {
-      try {
-        return /\.googleusercontent\.com$/i.test(window.location.hostname || "");
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function initGoogleSignInIfAllowed() {
-      const cid = String(GOOGLE_CLIENT_ID || "").trim();
-      const wrap = $("googleLoginWrap");
-      // GAS के डायनामिक .googleusercontent.com सैंडबॉक्स में GIS origin_mismatch देता है,
-      // इसलिए वहाँ स्वच्छता से Email OTP दिखता है; बाहरी डोमेन पर Google बटन स्वतः लोड होता है।
-      if (!cid || isInsideGasSandboxIframe()) {
-        wrap.classList.add("hidden");
-        return;
-      }
-
-      let tries = 0;
-      const tryRender = () => {
-        if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
-          if (!state.gisInitialized) {
-            google.accounts.id.initialize({
-              client_id: cid,
-              callback: handleGoogleCredentialResponse,
-              auto_select: false,
-              cancel_on_tap_outside: true
-            });
-            state.gisInitialized = true;
-          }
-          const container = $("googleBtnContainer");
-          container.innerHTML = "";
-          google.accounts.id.renderButton(container, {
-            theme: "outline",
-            size: "large",
-            type: "standard",
-            shape: "rectangular",
-            text: "signin_with",
-            width: 320,
-            logo_alignment: "left"
-          });
-          wrap.classList.remove("hidden");
-          return;
-        }
-        tries++;
-        if (tries < 25) setTimeout(tryRender, 250);
-      };
-      tryRender();
-    }
-
-    async function handleGoogleCredentialResponse(response) {
-      if (!response || !response.credential) {
-        return showAlert("loginAlert", "Google से टोकन प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।", "err");
-      }
-      showAlert("loginAlert", "");
-      $("loginFormBody").classList.add("hidden");
-      $("bootLoader").textContent = "⏳ Google अकाउंट सत्यापित हो रहा है...";
-      $("bootLoader").classList.remove("hidden");
-      try {
-        const res = await apiCall({
-          action: "googleLogin",
-          idToken: response.credential
-        });
-        if (!res.success) {
-          $("bootLoader").classList.add("hidden");
-          $("loginFormBody").classList.remove("hidden");
-          showAlert("loginAlert", res.message || "Google Sign-In विफल रहा।", "err");
-          return;
-        }
-        await completeLoginSession(res);
-      } catch (err) {
-        $("bootLoader").classList.add("hidden");
-        $("loginFormBody").classList.remove("hidden");
-        showAlert("loginAlert", err.message, "err");
-      }
-    }
-
-    async function completeLoginSession(res) {
-      state.session = {
-        email: res.email,
-        name: res.name || res.email,
-        tier: res.tier,
-        isUnlimited: Boolean(res.isUnlimited),
-        expiryDate: res.expiryDate || "",
-        dailyUsed: Number(res.dailyUsed) || 0,
-        maxDaily: res.maxDaily,
-        maxPerTest: Number(res.maxPerTest) || (res.tier === "PAID" ? 50 : 20),
-        sessionToken: res.sessionToken
-      };
-      safeStore.set(state.session);
-      await enterAppShell(true);
-    }
-
-    function resetLoginSteps() {
-      $("stepEmail").classList.remove("hidden");
-      $("stepOtp").classList.add("hidden");
-      $("loginOtp").value = "";
-      if (state.resendTimer) {
-        clearInterval(state.resendTimer);
-        state.resendTimer = null;
-      }
-      state.resendRemaining = 0;
-    }
-
-    function startResendCooldown() {
-      if (state.resendTimer) clearInterval(state.resendTimer);
-      state.resendRemaining = 60;
-      const btn = $("btnResendOtp");
-      btn.disabled = true;
-      btn.textContent = "दोबारा OTP भेजें (" + state.resendRemaining + "s)";
-      state.resendTimer = setInterval(() => {
-        state.resendRemaining--;
-        if (state.resendRemaining <= 0) {
-          clearInterval(state.resendTimer);
-          state.resendTimer = null;
-          state.resendRemaining = 0;
-          btn.disabled = false;
-          btn.textContent = "दोबारा OTP भेजें";
-        } else {
-          btn.textContent = "दोबारा OTP भेजें (" + state.resendRemaining + "s)";
-        }
-      }, 1000);
-    }
-
-    async function requestOtpFlow(email, isResend) {
-      const cleanEmail = String(email || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        return showAlert("loginAlert", "कृपया सही Gmail / Email आईडी दर्ज करें।", "err");
-      }
-      showAlert("loginAlert", "");
-      $("btnSendOtp").disabled = true;
-      $("btnResendOtp").disabled = true;
-      if (isResend) {
-        $("btnResendOtp").textContent = "⏳ भेजा जा रहा है...";
-      } else {
-        $("btnSendOtp").textContent = "⏳ OTP भेजा जा रहा है...";
-      }
-
-      try {
-        const res = await apiCall({ action: "requestEmailOtp", email: cleanEmail });
-        if (!res.success) {
-          showAlert("loginAlert", res.message || "OTP भेजने में समस्या आई।", "err");
-          if (isResend && state.resendRemaining <= 0) {
-            $("btnResendOtp").disabled = false;
-            $("btnResendOtp").textContent = "दोबारा OTP भेजें";
-          }
-          return;
-        }
-        state.otpEmail = cleanEmail;
-        $("otpSentTo").textContent = "ईमेल: " + cleanEmail;
-        $("stepEmail").classList.add("hidden");
-        $("stepOtp").classList.remove("hidden");
-        $("loginOtp").value = "";
-        $("loginOtp").focus();
-        showAlert("loginAlert", res.message, "ok");
-        startResendCooldown();
-      } catch (err) {
-        showAlert("loginAlert", err.message, "err");
-        if (isResend && state.resendRemaining <= 0) {
-          $("btnResendOtp").disabled = false;
-          $("btnResendOtp").textContent = "दोबारा OTP भेजें";
-        }
-      } finally {
-        $("btnSendOtp").disabled = false;
-        $("btnSendOtp").textContent = "📩 6-अंकों का सुरक्षित OTP भेजें";
-      }
-    }
-
-    $("btnSendOtp").addEventListener("click", () => requestOtpFlow($("loginEmail").value, false));
-    $("btnResendOtp").addEventListener("click", () => requestOtpFlow(state.otpEmail, true));
-    $("btnChangeEmail").addEventListener("click", () => {
-      showAlert("loginAlert", "");
-      resetLoginSteps();
-    });
-    $("loginEmail").addEventListener("keydown", e => {
-      if (e.key === "Enter") $("btnSendOtp").click();
-    });
-    $("loginOtp").addEventListener("keydown", e => {
-      if (e.key === "Enter") $("btnVerifyOtp").click();
-    });
-
-    $("btnVerifyOtp").addEventListener("click", async () => {
-      const otp = $("loginOtp").value.trim();
-      if (!/^\d{6}$/.test(otp)) {
-        return showAlert("loginAlert", "कृपया सही 6 अंकों का OTP दर्ज करें।", "err");
-      }
-      showAlert("loginAlert", "");
-      $("btnVerifyOtp").disabled = true;
-      $("btnVerifyOtp").textContent = "⏳ वेरिफाई हो रहा है...";
-      try {
-        const res = await apiCall({
-          action: "verifyEmailOtp",
-          email: state.otpEmail,
-          otp: otp
-        });
-        if (!res.success) {
-          showAlert("loginAlert", res.message || "OTP वेरिफिकेशन विफल।", "err");
-          return;
-        }
-        await completeLoginSession(res);
-      } catch (err) {
-        showAlert("loginAlert", err.message, "err");
-      } finally {
-        $("btnVerifyOtp").disabled = false;
-        $("btnVerifyOtp").textContent = "✅ वेरिफाई करें और लॉगिन करें";
-      }
-    });
-
-    $("btnLogout").addEventListener("click", async () => {
-      if (state.quiz.active && !confirm("टेस्ट बीच में छोड़कर लॉगआउट करना चाहते हैं?")) return;
-      const sess = state.session ? { email: state.session.email, sessionToken: state.session.sessionToken } : null;
-      forceLocalLogout("आप सुरक्षित रूप से लॉगआउट हो गए हैं।");
-      if (sess) {
-        try {
-          await apiCall({ action: "logout", email: sess.email, sessionToken: sess.sessionToken });
-        } catch (e) {}
-      }
-    });
-
-    /* ============================================================
-     * 2. डैशबोर्ड एवं टियर / कैटलॉग लोडिंग
-     * ============================================================ */
-    function switchView(viewId) {
-      ["view-dashboard", "view-quiz", "view-result"].forEach(id => {
-        $(id).classList.toggle("hidden", id !== viewId);
-      });
-    }
-
-    async function enterAppShell(shouldFetchInitial) {
-      $("bootLoader").classList.add("hidden");
-      $("loginFormBody").classList.remove("hidden");
-      $("view-login").classList.add("hidden");
-      $("appShell").classList.remove("hidden");
-      showAlert("globalAlert", "");
-      applyWatermarks(state.session.email);
-      renderHeaderAndPlan();
-      switchView("view-dashboard");
-      startHeartbeat();
-      if (shouldFetchInitial) {
-        await loadInitialData();
-      } else {
-        populatePaperDropdown();
-        renderProgress();
-      }
-    }
-
-    function applyInitialDataToState(res) {
-      state.session.tier = res.tier;
-      state.session.isUnlimited = Boolean(res.isUnlimited);
-      state.session.expiryDate = res.expiryDate || "";
-      state.session.dailyUsed = Number(res.dailyUsed) || 0;
-      state.session.maxDaily = res.maxDaily;
-      state.session.maxPerTest = Number(res.maxPerTest) || (res.tier === "PAID" ? 50 : 20);
-      safeStore.set(state.session);
-      state.catalog = res.catalog || {};
-      state.examRefs = res.examRefs || {};
-      state.progress = res.progress || {};
-    }
-
-    function renderHeaderAndPlan() {
-      const s = state.session;
-      if (!s) return;
-      $("hdrEmail").textContent = s.email;
-      const badge = $("hdrTierBadge");
-      const limitNotice = $("limitNotice");
-
-      if (s.tier === "PAID") {
-        badge.textContent = "💎 PAID PLAN";
-        badge.className = "badge badge-paid";
-        $("planTitle").textContent = "💎 पेड प्लान सक्रिय (अनलिमिटेड दैनिक एक्सेस)";
-        $("planDesc").textContent =
-          "प्रति टेस्ट अधिकतम " + s.maxPerTest + " प्रश्न • आज हल किए: " + s.dailyUsed + " (कोई दैनिक सीमा नहीं)" +
-          (s.expiryDate ? " • वैधता: " + s.expiryDate : "");
-        $("quotaBarBox").classList.add("hidden");
-        showAlert("limitNotice", "");
-        $("btnStartQuiz").disabled = false;
-      } else {
-        const maxD = Number(s.maxDaily) || 80;
-        const used = Number(s.dailyUsed) || 0;
-        const rem = Math.max(0, maxD - used);
-        const pct = Math.min(100, Math.round((used / maxD) * 100));
-        badge.textContent = "🆓 FREE PLAN";
-        badge.className = "badge badge-free";
-        $("planTitle").textContent = "🆓 फ्री टेस्ट सीरीज़ प्लान";
-        $("planDesc").textContent =
-          "प्रति टेस्ट अधिकतम " + s.maxPerTest + " प्रश्न • आज उपयोग: " + used + " / " + maxD +
-          " (शेष: " + rem + ") • रात 12:00 बजे (IST) रीसेट";
-        $("quotaBarBox").classList.remove("hidden");
-        $("quotaBarFill").style.width = pct + "%";
-        $("quotaBarFill").style.background = rem === 0 ? "var(--red)" : (pct >= 75 ? "var(--amber)" : "var(--primary)");
-        if (rem === 0) {
-          showAlert("limitNotice", "आज की " + maxD + " प्रश्नों की फ्री सीमा पूरी हो चुकी है। यह रात 12:00 बजे (IST) स्वतः रीसेट होगी।", "warn");
-          $("btnStartQuiz").disabled = true;
-        } else {
-          showAlert("limitNotice", "");
-          $("btnStartQuiz").disabled = false;
-        }
-      }
-      populateCountDropdown();
-    }
-
-    function populateCountDropdown() {
-      const s = state.session;
-      if (!s) return;
-      const sel = $("selCount");
-      const maxT = Number(s.maxPerTest) || 20;
-      const rem = s.isUnlimited ? maxT : Math.max(0, (Number(s.maxDaily) || 80) - (Number(s.dailyUsed) || 0));
-      const presets = s.tier === "PAID" ? [10, 20, 30, 40, 50] : [5, 10, 15, 20];
-      const opts = presets.filter(n => n <= maxT);
-      if (opts.indexOf(maxT) === -1) opts.push(maxT);
-      if (!s.isUnlimited && rem > 0 && rem < opts[0]) {
-        opts.unshift(rem);
-      }
-
-      sel.innerHTML = "";
-      let bestVal = opts[opts.length - 1];
-      opts.forEach(n => {
-        const o = document.createElement("option");
-        o.value = String(n);
-        o.textContent = n + " प्रश्न" + (!s.isUnlimited && n > rem ? " (आज शेष: " + rem + ")" : "");
-        sel.appendChild(o);
-        if (s.isUnlimited || n <= rem) bestVal = n;
-      });
-      sel.value = String(bestVal);
-    }
-
-    async function loadInitialData() {
-      if (!state.session) return;
-      $("btnRefreshData").disabled = true;
-      showAlert("globalAlert", "");
-      try {
-        const res = await apiCall({
-          action: "getInitialData",
-          email: state.session.email,
-          sessionToken: state.session.sessionToken
-        });
-        if (handleAuthErrorIfNeeded(res)) return;
-        if (!res.success) {
-          showAlert("globalAlert", res.message || "डेटा लोड करने में समस्या आई।", "err");
-          return;
-        }
-        applyInitialDataToState(res);
-        renderHeaderAndPlan();
-        populatePaperDropdown();
-        renderProgress();
-      } catch (err) {
-        showAlert("globalAlert", err.message, "err");
-      } finally {
-        $("btnRefreshData").disabled = false;
-      }
-    }
-    $("btnRefreshData").addEventListener("click", loadInitialData);
-
-    function populatePaperDropdown() {
-      const sel = $("selPaper");
-      const papers = Object.keys(state.catalog).sort();
-      sel.innerHTML = "";
-      if (!papers.length) {
-        const o = document.createElement("option");
-        o.value = "";
-        o.textContent = "अभी कोई प्रश्न उपलब्ध नहीं है";
-        sel.appendChild(o);
-        $("selUnit").innerHTML = "";
-        $("topicsBox").innerHTML = '<div class="muted">प्रश्न बैंक खाली है।</div>';
-        return;
-      }
-      papers.forEach(p => {
-        const o = document.createElement("option");
-        o.value = p;
-        o.textContent = p;
-        sel.appendChild(o);
-      });
-      populateUnitDropdown();
-    }
-
-    function populateUnitDropdown() {
-      const paper = $("selPaper").value;
-      const sel = $("selUnit");
-      const units = (state.catalog[paper] ? Object.keys(state.catalog[paper]) : []).sort();
-      sel.innerHTML = "";
-      units.forEach(u => {
-        const o = document.createElement("option");
-        o.value = u;
-        o.textContent = u;
-        sel.appendChild(o);
-      });
-      populateTopicsAndFilters();
-    }
-
-    const MONTH_MAP_CLI = [
-      [/\bjan(?:uary)?\b|जनवरी/i, "January"], [/\bfeb(?:ruary)?\b|फ़रवरी|फरवरी/i, "February"],
-      [/\bmar(?:ch)?\b|मार्च/i, "March"], [/\bapr(?:il)?\b|अप्रैल/i, "April"],
-      [/\bmay\b|मई/i, "May"], [/\bjun(?:e)?\b|जून/i, "June"],
-      [/\bjul(?:y)?\b|जुलाई/i, "July"], [/\baug(?:ust)?\b|अगस्त/i, "August"],
-      [/\bsep(?:t(?:ember)?)?\b|सितम्बर|सितंबर/i, "September"], [/\boct(?:ober)?\b|अक्तूबर|अक्टूबर/i, "October"],
-      [/\bnov(?:ember)?\b|नवम्बर|नवंबर/i, "November"], [/\bdec(?:ember)?\b|दिसम्बर|दिसंबर/i, "December"]
-    ];
-
-    function parseExamRefCli(ref) {
-      const s = String(ref || "").trim();
-      const ym = s.match(/\b((?:19|20)\d{2})\b/);
-      if (!ym) return { year: "N/A", session: "N/A" };
-      const year = ym[1];
-      let month = "";
-      for (let i = 0; i < MONTH_MAP_CLI.length; i++) {
-        if (MONTH_MAP_CLI[i][0].test(s)) { month = MONTH_MAP_CLI[i][1]; break; }
-      }
-      return { year: year, session: month ? (month + " " + year) : year };
-    }
-
-    function populateSessionDropdownForSelectedYear() {
-      const paper = $("selPaper").value;
-      const unit = $("selUnit").value;
-      const ySel = $("selYear").value;
-      const refObj = (state.examRefs[paper] && state.examRefs[paper][unit]) || {};
-      const sessions = new Set();
-
-      Object.keys(refObj).forEach(r => {
-        const info = parseExamRefCli(r);
-        if (info.session === "N/A") return;
-        if (ySel && info.year !== ySel) return;
-        sessions.add(info.session);
-      });
-
-      const sSel = $("selSession");
-      sSel.innerHTML = '<option value="">सभी सत्र</option>';
-      Array.from(sessions).sort().reverse().forEach(sess => {
-        const o = document.createElement("option");
-        o.value = sess;
-        o.textContent = sess;
-        sSel.appendChild(o);
-      });
-    }
-
-    function populateTopicsAndFilters() {
-      const paper = $("selPaper").value;
-      const unit = $("selUnit").value;
-      const topicsObj = (state.catalog[paper] && state.catalog[paper][unit]) || {};
-      const topics = Object.keys(topicsObj).sort();
-      const box = $("topicsBox");
-      box.innerHTML = "";
-
-      if (!topics.length) {
-        box.innerHTML = '<div class="muted">इस यूनिट में कोई टॉपिक नहीं मिला।</div>';
-      } else {
-        topics.forEach(t => {
-          const lbl = document.createElement("label");
-          lbl.className = "topic-item";
-          const cb = document.createElement("input");
-          cb.type = "checkbox";
-          cb.value = t;
-          cb.checked = true;
-          const sp = document.createElement("span");
-          sp.textContent = t + " (" + topicsObj[t] + ")";
-          lbl.appendChild(cb);
-          lbl.appendChild(sp);
-          box.appendChild(lbl);
-        });
-      }
-
-      const refObj = (state.examRefs[paper] && state.examRefs[paper][unit]) || {};
-      const years = new Set();
-      Object.keys(refObj).forEach(r => {
-        const info = parseExamRefCli(r);
-        if (info.year !== "N/A") years.add(info.year);
-      });
-
-      const ySel = $("selYear");
-      ySel.innerHTML = '<option value="">सभी वर्ष</option>';
-      Array.from(years).sort().reverse().forEach(y => {
-        const o = document.createElement("option");
-        o.value = y;
-        o.textContent = y;
-        ySel.appendChild(o);
-      });
-
-      populateSessionDropdownForSelectedYear();
-    }
-
-    $("selPaper").addEventListener("change", populateUnitDropdown);
-    $("selUnit").addEventListener("change", populateTopicsAndFilters);
-    $("selYear").addEventListener("change", populateSessionDropdownForSelectedYear);
-    $("btnSelectAllTopics").addEventListener("click", () => {
-      $("topicsBox").querySelectorAll("input[type='checkbox']").forEach(cb => { cb.checked = true; });
-    });
-    $("btnClearTopics").addEventListener("click", () => {
-      $("topicsBox").querySelectorAll("input[type='checkbox']").forEach(cb => { cb.checked = false; });
-    });
-
-    function renderProgress() {
-      const box = $("progressBox");
-      const papers = Object.keys(state.progress || {});
-      if (!papers.length) {
-        box.innerHTML = '<span class="muted">अभी तक कोई टेस्ट रिकॉर्ड नहीं है। पहला टेस्ट देकर प्रगति देखें।</span>';
-        return;
-      }
-      let html = "";
-      papers.forEach(p => {
-        const info = state.progress[p];
-        html += '<div style="margin-bottom:12px;">';
-        html += '<strong>' + escHtml(p) + '</strong> — कुल टेस्ट: ' + escHtml(info.tests) +
-          ' | औसत स्कोर: ' + escHtml(info.avgScore) + ' | औसत सटीकता: ' + escHtml(info.avgAccuracy) + '%';
-        if (info.history && info.history.length) {
-          html += '<table style="margin-top:6px;"><thead><tr><th>दिनांक</th><th>स्कोर</th><th>सटीकता</th></tr></thead><tbody>';
-          info.history.forEach(h => {
-            html += '<tr><td>' + escHtml(h.date) + '</td><td>' + escHtml(h.score) + ' / ' + escHtml(h.total) + '</td><td>' + escHtml(h.accuracy) + '%</td></tr>';
-          });
-          html += '</tbody></table>';
-        }
-        html += '</div>';
-      });
-      box.innerHTML = html;
-    }
-
-    /* ============================================================
-     * 3. क्विज़ शुरू करना और चलाना
-     * ============================================================ */
-    $("btnStartQuiz").addEventListener("click", async () => {
-      showAlert("globalAlert", "");
-      if (!state.session) return;
-      const paper = $("selPaper").value;
-      const unit = $("selUnit").value;
-      const topics = Array.from($("topicsBox").querySelectorAll("input[type='checkbox']:checked")).map(cb => cb.value);
-      const year = $("selYear").value;
-      const session = $("selSession").value;
-      const count = parseInt($("selCount").value, 10) || state.session.maxPerTest;
-
-      if (!paper || !unit || !topics.length) {
-        return showAlert("globalAlert", "कृपया कम से कम एक टॉपिक चुनें।", "err");
-      }
-
-      const btn = $("btnStartQuiz");
-      btn.disabled = true;
-      btn.textContent = "⏳ प्रश्न लोड हो रहे हैं...";
-      try {
-        const res = await apiCall({
-          action: "getQuestions",
-          email: state.session.email,
-          sessionToken: state.session.sessionToken,
-          paper: paper,
-          unit: unit,
-          topics: topics,
-          year: year,
-          session: session,
-          count: count
-        });
-        if (handleAuthErrorIfNeeded(res)) return;
-        if (!res.success) {
-          showAlert("globalAlert", res.message || "प्रश्न लोड नहीं हो सके।", "warn");
-          return;
-        }
-        if (!res.questions || !res.questions.length) {
-          showAlert("globalAlert", "चुने गए फ़िल्टर (टॉपिक/वर्ष/सत्र) के अनुसार कोई प्रश्न नहीं मिला।", "warn");
-          return;
-        }
-
-        state.session.dailyUsed = Number(res.dailyUsed) || state.session.dailyUsed;
-        state.session.tier = res.tier || state.session.tier;
-        state.session.isUnlimited = Boolean(res.isUnlimited);
-        renderHeaderAndPlan();
-
-        state.quiz = createEmptyQuizState();
-        state.quiz.active = true;
-        state.quiz.testId = res.testId;
-        state.quiz.paper = paper;
-        state.quiz.unit = unit;
-        state.quiz.questions = res.questions;
-
-        showAlert("quizTtlWarn", "");
-        $("quizHeaderTitle").textContent = paper + " — " + unit;
-        switchView("view-quiz");
-        startQuizTimer();
-        renderCurrentQuestion();
-      } catch (err) {
-        showAlert("globalAlert", err.message, "err");
-      } finally {
-        btn.textContent = "🚀 टेस्ट शुरू करें";
-        renderHeaderAndPlan();
-      }
-    });
-
-    function startQuizTimer() {
-      stopQuizTimer();
-      state.quiz.seconds = 0;
-      $("quizTimer").textContent = "00:00";
-      state.quiz.timerInt = setInterval(() => {
-        state.quiz.seconds++;
-        const m = String(Math.floor(state.quiz.seconds / 60)).padStart(2, "0");
-        const s = String(state.quiz.seconds % 60).padStart(2, "0");
-        $("quizTimer").textContent = m + ":" + s;
-        if (state.quiz.seconds === TEST_TTL_WARN_SECONDS) {
-          showAlert("quizTtlWarn", "⚠️ चेतावनी: इस टेस्ट सेशन की 2 घंटे की समय-सीमा 10 मिनट में समाप्त होने वाली है। कृपया समय रहते टेस्ट सबमिट करें।", "warn");
-        }
-      }, 1000);
-    }
-
-    function stopQuizTimer() {
-      if (state.quiz.timerInt) {
-        clearInterval(state.quiz.timerInt);
-        state.quiz.timerInt = null;
-      }
-    }
-
-    function renderCurrentQuestion() {
-      const qz = state.quiz;
-      const q = qz.questions[qz.index];
-      if (!q) return;
-
-      $("quizCounter").textContent = "प्रश्न " + (qz.index + 1) + " / " + qz.questions.length;
-      $("qBadgeTopic").textContent = q.topic || "General";
-      $("qBadgeRef").textContent = q.examRef || "PYQ";
-
-      const useHi = Boolean(qz.hindiOn[q.id] && qz.hindiCache[q.id]);
-      const hi = qz.hindiCache[q.id];
-      $("btnTranslate").textContent = useHi ? "🔤 मूल भाषा" : "🌐 हिंदी अनुवाद";
-      $("qText").textContent = "Q" + (qz.index + 1) + ". " + (useHi ? hi.q : q.question);
-
-      const optList = $("optList");
-      optList.innerHTML = "";
-      ["A", "B", "C", "D"].forEach(key => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "opt-btn" + (qz.answers[q.id] === key ? " selected" : "");
-        const badge = document.createElement("span");
-        badge.className = "opt-key";
-        badge.textContent = key;
-        const txt = document.createElement("span");
-        txt.textContent = useHi ? (hi[key] || q.options[key]) : q.options[key];
-        btn.appendChild(badge);
-        btn.appendChild(txt);
-        btn.addEventListener("click", () => {
-          qz.answers[q.id] = key;
-          renderCurrentQuestion();
-        });
-        optList.appendChild(btn);
-      });
-
-      $("btnPrevQ").disabled = qz.index === 0;
-      $("btnNextQ").textContent = qz.index === qz.questions.length - 1 ? "समाप्त / सबमिट जाँचें" : "अगला ➡️";
-      $("btnMarkReview").textContent = qz.review[q.id] ? "🔖 समीक्षा हटाएँ" : "🔖 समीक्षा हेतु";
-      renderPalette();
-    }
-
-    function renderPalette() {
-      const qz = state.quiz;
-      const box = $("qPalette");
-      box.innerHTML = "";
-      qz.questions.forEach((q, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        let cls = "pal-btn";
-        if (idx === qz.index) cls += " current";
-        if (qz.review[q.id]) cls += " rev";
-        else if (qz.answers[q.id]) cls += " ans";
-        b.className = cls;
-        b.textContent = String(idx + 1);
-        b.addEventListener("click", () => {
-          qz.index = idx;
-          renderCurrentQuestion();
-        });
-        box.appendChild(b);
-      });
-    }
-
-    $("btnPrevQ").addEventListener("click", () => {
-      if (state.quiz.index > 0) { state.quiz.index--; renderCurrentQuestion(); }
-    });
-    $("btnNextQ").addEventListener("click", () => {
-      if (state.quiz.index < state.quiz.questions.length - 1) {
-        state.quiz.index++;
-        renderCurrentQuestion();
-      } else {
-        $("btnSubmitQuiz").click();
-      }
-    });
-    $("btnClearResp").addEventListener("click", () => {
-      const q = state.quiz.questions[state.quiz.index];
-      if (!q) return;
-      delete state.quiz.answers[q.id];
-      renderCurrentQuestion();
-    });
-    $("btnMarkReview").addEventListener("click", () => {
-      const q = state.quiz.questions[state.quiz.index];
-      if (!q) return;
-      state.quiz.review[q.id] = !state.quiz.review[q.id];
-      renderCurrentQuestion();
-    });
-
-    /* हिंदी अनुवाद */
-    $("btnTranslate").addEventListener("click", async () => {
-      const qz = state.quiz;
-      const q = qz.questions[qz.index];
-      if (!q || !state.session) return;
-      if (qz.hindiCache[q.id]) {
-        qz.hindiOn[q.id] = !qz.hindiOn[q.id];
-        return renderCurrentQuestion();
-      }
-      const btn = $("btnTranslate");
-      btn.disabled = true;
-      btn.textContent = "⏳ अनुवाद...";
-      try {
-        const res = await apiCall({
-          action: "translateToHindi",
-          email: state.session.email,
-          sessionToken: state.session.sessionToken,
-          texts: [q.question, q.options.A, q.options.B, q.options.C, q.options.D]
-        });
-        if (handleAuthErrorIfNeeded(res)) return;
-        if (res.success && Array.isArray(res.translations)) {
-          qz.hindiCache[q.id] = {
-            q: res.translations[0] || q.question,
-            A: res.translations[1] || q.options.A,
-            B: res.translations[2] || q.options.B,
-            C: res.translations[3] || q.options.C,
-            D: res.translations[4] || q.options.D
-          };
-          qz.hindiOn[q.id] = true;
-          renderCurrentQuestion();
-        } else {
-          showAlert("globalAlert", res.message || "अनुवाद नहीं हो सका।", "warn");
-          renderCurrentQuestion();
-        }
-      } catch (err) {
-        showAlert("globalAlert", err.message, "err");
-        renderCurrentQuestion();
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    /* प्रश्न रिपोर्ट मोडल (क्विज़ और रिज़ल्ट रिव्यू दोनों से काम करेगा) */
-    function openReportModal(qid) {
-      if (!qid) return;
-      state.reportQid = qid;
-      $("repQidLabel").textContent = "प्रश्न ID: " + qid;
-      $("repNote").value = "";
-      $("reportModal").classList.remove("hidden");
-    }
-
-    $("btnOpenReport").addEventListener("click", () => {
-      const q = state.quiz.questions[state.quiz.index];
-      if (q) openReportModal(q.id);
-    });
-    $("btnCancelReport").addEventListener("click", () => {
-      $("reportModal").classList.add("hidden");
-    });
-    $("reportModal").addEventListener("click", e => {
-      if (e.target === $("reportModal")) $("reportModal").classList.add("hidden");
-    });
-
-    $("btnSubmitReport").addEventListener("click", async () => {
-      const qid = state.reportQid;
-      if (!qid || !state.session) return;
-      const btn = $("btnSubmitReport");
-      btn.disabled = true;
-      btn.textContent = "⏳ भेजा जा रहा है...";
-      try {
-        const res = await apiCall({
-          action: "reportQuestion",
-          email: state.session.email,
-          sessionToken: state.session.sessionToken,
-          qid: qid,
-          reason: $("repReason").value,
-          note: $("repNote").value.trim()
-        });
-        if (handleAuthErrorIfNeeded(res)) return;
-        $("reportModal").classList.add("hidden");
-        showAlert("globalAlert", res.success ? "धन्यवाद! आपकी रिपोर्ट दर्ज कर ली गई है।" : (res.message || "त्रुटि।"), res.success ? "ok" : "err");
-      } catch (err) {
-        showAlert("globalAlert", err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "रिपोर्ट भेजें";
-      }
-    });
-
-    /* ============================================================
-     * 4. टेस्ट सबमिट करना एवं उत्तर-कुंजी समीक्षा
-     * ============================================================ */
-    function normAnsCli(raw) {
-      const s = String(raw || "").trim();
-      if (!s || /^(nan|null|none|na|n\/a|-|—)$/i.test(s)) return [];
-      if (/स्रोत में स्पष्ट नहीं|खाली|कटा हुआ|आधिकारिक नहीं|लंबित/.test(s)) return [];
-      const nm = { "1": "A", "2": "B", "3": "C", "4": "D" };
-      const ex = s.match(/^(?:opt(?:ion)?\s*)?[\(\[]?([A-D1-4])[\)\]\.]?$/i);
-      if (ex) { const c = ex[1].toUpperCase(); return [nm[c] || c]; }
-      const ln = s.match(/^[\(\[]?([1-4])[\)\]\.]?\s+/);
-      if (ln) return [nm[ln[1]]];
-      const out = [];
-      const add = k => { if (out.indexOf(k) === -1) out.push(k); };
-      if (/पहला|प्रथम/.test(s)) add("A");
-      if (/दूसरा|द्वितीय/.test(s)) add("B");
-      if (/तीसरा|तृतीय/.test(s)) add("C");
-      if (/चौथा|चतुर्थ/.test(s)) add("D");
-      if (out.length) return out;
-      const re = /(?:^|[\s,;/\(\[\-])([A-D])(?=[\s,;/\)\]\.\:]|$)/gi;
-      let m; while ((m = re.exec(s)) !== null) add(m[1].toUpperCase());
-      if (out.length) return out;
-      const sn = s.match(/(?:^|[\s\(\[])([1-4])(?=[\s\)\]\.]|$)/);
-      if (sn) return [nm[sn[1]]];
-      return [];
-    }
-
-    $("btnSubmitQuiz").addEventListener("click", async () => {
-      const qz = state.quiz;
-      if (!qz.active || qz.submitting || !state.session) return;
-      const answeredCount = Object.keys(qz.answers).length;
-      const unans = qz.questions.length - answeredCount;
-      const confirmMsg = unans > 0
-        ? "आपने " + answeredCount + " / " + qz.questions.length + " प्रश्नों के उत्तर दिए हैं (" + unans + " शेष)। क्या टेस्ट सबमिट करें?"
-        : "क्या आप टेस्ट सबमिट करना चाहते हैं?";
-      if (!confirm(confirmMsg)) return;
-
-      qz.submitting = true;
-      const btn = $("btnSubmitQuiz");
-      btn.disabled = true;
-      btn.textContent = "⏳ जाँच जारी...";
-      try {
-        const responses = qz.questions.map(q => ({
-          id: q.id,
-          chosen: qz.answers[q.id] || ""
-        }));
-        const res = await apiCall({
-          action: "submitQuiz",
-          email: state.session.email,
-          sessionToken: state.session.sessionToken,
-          testId: qz.testId,
-          paper: qz.paper,
-          unit: qz.unit,
-          responses: responses
-        });
-        if (handleAuthErrorIfNeeded(res)) return;
-        if (!res.success) {
-          qz.submitting = false;
-          showAlert("globalAlert", res.message || "सबमिट करने में त्रुटि आई।", "err");
-          return;
-        }
-
-        stopQuizTimer();
-        qz.active = false;
-        showAlert("quizTtlWarn", "");
-        if (res.progress) {
-          state.progress = res.progress;
-          renderProgress();
-        }
-        state.lastResult = {
-          questions: qz.questions.slice(),
-          answers: Object.assign({}, qz.answers),
-          graded: res.graded || {},
-          stats: res.stats || {},
-          hindiCache: Object.assign({}, qz.hindiCache),
-          reviewHiOn: Object.assign({}, qz.hindiOn),
-          filter: "ALL"
-        };
-        renderResultScreen();
-        switchView("view-result");
-      } catch (err) {
-        qz.submitting = false;
-        showAlert("globalAlert", err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✅ टेस्ट सबमिट करें";
-      }
-    });
-
-    function classifyQuestionResult(chosen, corrKeys) {
-      if (!chosen) return "SKIP";
-      if (!corrKeys.length) return "PENDING"; // Code.gs के समान: N/A उत्तर को गलत नहीं गिना जाएगा
-      return corrKeys.indexOf(chosen) !== -1 ? "RIGHT" : "WRONG";
-    }
-
-    function renderResultScreen() {
-      const r = state.lastResult;
-      if (!r) return;
-      let right = 0, wrong = 0;
-      r.questions.forEach(q => {
-        const chosen = r.answers[q.id] || "";
-        const corrKeys = normAnsCli(r.graded[q.id]);
-        const st = classifyQuestionResult(chosen, corrKeys);
-        if (st === "RIGHT") right++;
-        else if (st === "WRONG") wrong++;
-      });
-      const acc = (right + wrong) > 0 ? Math.round((right / (right + wrong)) * 100) : 0;
-      $("resScore").textContent = right + " / " + r.questions.length;
-      $("resRight").textContent = String(right);
-      $("resWrong").textContent = String(wrong);
-      $("resAcc").textContent = acc + "%";
-      renderReviewCards("ALL");
-    }
-
-    function renderReviewCards(filter) {
-      const r = state.lastResult;
-      if (!r) return;
-      r.filter = filter;
-      document.querySelectorAll(".rev-filter").forEach(btn => {
-        btn.className = "btn btn-sm rev-filter" + (btn.dataset.f === filter ? "" : " btn-outline");
-      });
-
-      const list = $("reviewList");
-      list.innerHTML = "";
-      let shown = 0;
-
-      r.questions.forEach((q, idx) => {
-        const chosen = r.answers[q.id] || "";
-        const rawCorr = r.graded[q.id] || "N/A";
-        const corrKeys = normAnsCli(rawCorr);
-        const status = classifyQuestionResult(chosen, corrKeys);
-        if (filter !== "ALL" && filter !== status) return;
-
-        shown++;
-        const useHi = Boolean(r.reviewHiOn[q.id] && r.hindiCache[q.id]);
-        const hi = r.hindiCache[q.id];
-
-        const card = document.createElement("div");
-        card.className = "review-card " + (
-          status === "RIGHT" ? "is-right" :
-          status === "WRONG" ? "is-wrong" :
-          status === "PENDING" ? "is-pending" : "is-skip"
-        );
-
-        const st = r.stats[q.id];
-        const commText = (st && st.total > 0)
-          ? " | सभी छात्रों की सटीकता: " + Math.round((st.correct / st.total) * 100) + "% (" + st.total + " प्रयास)"
-          : "";
-
-        let optsHtml = "";
-        ["A", "B", "C", "D"].forEach(k => {
-          let cls = "rev-opt";
-          let tag = "";
-          if (corrKeys.indexOf(k) !== -1) { cls += " corr"; tag = " ✅ (सही उत्तर)"; }
-          else if (chosen === k) {
-            cls += status === "PENDING" ? "" : " wrong";
-            tag = status === "PENDING" ? " ℹ️ (आपका उत्तर)" : " ❌ (आपका उत्तर)";
-          }
-          const optText = useHi ? (hi[k] || q.options[k]) : q.options[k];
-          optsHtml += '<div class="' + cls + '"><b>' + k + '.</b> ' + escHtml(optText) + tag + "</div>";
-        });
-
-        const hiBtnHtml = hi
-          ? '<button type="button" class="btn btn-outline btn-sm rev-hi-btn" data-qid="' + escHtml(q.id) + '">' + (useHi ? '🔤 मूल भाषा' : '🌐 हिंदी') + '</button>'
-          : "";
-
-        card.innerHTML =
-          '<div class="row-actions" style="margin-top:0; margin-bottom:6px;">' +
-            '<div class="muted">प्रश्न ' + (idx + 1) + ' • ' + escHtml(q.topic) + ' • ' + escHtml(q.examRef) + escHtml(commText) + '</div>' +
-            '<div style="display:flex; gap:6px;">' +
-              hiBtnHtml +
-              '<button type="button" class="btn btn-outline btn-sm rev-rep-btn" data-qid="' + escHtml(q.id) + '">🚩 रिपोर्ट</button>' +
-            '</div>' +
-          '</div>' +
-          '<div style="font-weight:600; white-space:pre-line; margin-bottom:8px;">' + escHtml(useHi ? hi.q : q.question) + '</div>' +
-          optsHtml +
-          '<div class="muted" style="margin-top:8px;">आधिकारिक उत्तर कुंजी: <b>' + escHtml(rawCorr) + '</b></div>';
-
-        list.appendChild(card);
-      });
-
-      list.querySelectorAll(".rev-rep-btn").forEach(btn => {
-        btn.addEventListener("click", () => openReportModal(btn.dataset.qid));
-      });
-      list.querySelectorAll(".rev-hi-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const qid = btn.dataset.qid;
-          r.reviewHiOn[qid] = !r.reviewHiOn[qid];
-          renderReviewCards(r.filter);
-        });
-      });
-
-      if (!shown) {
-        list.innerHTML = '<div class="card muted">इस श्रेणी में कोई प्रश्न नहीं है।</div>';
-      }
-    }
-
-    document.querySelectorAll(".rev-filter").forEach(btn => {
-      btn.addEventListener("click", () => renderReviewCards(btn.dataset.f));
-    });
-    $("btnBackDash").addEventListener("click", () => {
-      switchView("view-dashboard");
-      loadInitialData();
-    });
-
-    /* ============================================================
-     * 5. सुरक्षित ऑटो-रिस्टोर (पहले सर्वर सत्यापन, फिर डैशबोर्ड)
-     * ============================================================ */
-    (async function boot() {
-      const saved = safeStore.get();
-      if (!saved) {
-        initGoogleSignInIfAllowed();
-        return;
-      }
-      try {
-        const parsed = JSON.parse(saved);
-        if (!parsed || !parsed.email || !parsed.sessionToken) {
-          safeStore.clear();
-          initGoogleSignInIfAllowed();
-          return;
-        }
-        $("loginFormBody").classList.add("hidden");
-        $("bootLoader").textContent = "⏳ आपका सुरक्षित सेशन सत्यापित हो रहा है...";
-        $("bootLoader").classList.remove("hidden");
-
-        const res = await apiCall({
-          action: "getInitialData",
-          email: parsed.email,
-          sessionToken: parsed.sessionToken
-        });
-        if (!res || !res.success) {
-          safeStore.clear();
-          $("bootLoader").classList.add("hidden");
-          $("loginFormBody").classList.remove("hidden");
-          initGoogleSignInIfAllowed();
-          if (res && res.message) showAlert("loginAlert", res.message, "warn");
-          return;
-        }
-
-        state.session = {
-          email: parsed.email,
-          name: parsed.name || parsed.email,
-          sessionToken: parsed.sessionToken
-        };
-        applyInitialDataToState(res);
-        await enterAppShell(false);
-      } catch (e) {
-        $("bootLoader").classList.add("hidden");
-        $("loginFormBody").classList.remove("hidden");
-        initGoogleSignInIfAllowed();
-        showAlert("loginAlert", "पिछला सेशन सत्यापित नहीं हो सका। कृपया पुनः लॉगिन करें।", "warn");
-      }
-    })();
-  </script>
+      const qpRes = await qpPromise;
+      const ok = (mainRes && mainRes.success) || (qpRes && qpRes.success);
+      $("rmsg").textContent = ok ? t("rThanks") : ((mainRes && mainRes.message) || (qpRes && qpRes.message) || "Error.");
+      if(!ok) b.disabled=false;
+    }catch(err){ $("rmsg").textContent=t("rErr"); b.disabled=false; }
+  }
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="paper"){ S.paper=e.target.value; S.year=""; S.session=""; home(); }
+  else if(e.target.id==="unit"){ S.unit=e.target.value; S.year=""; S.session=""; home(); }
+  else if(e.target.id==="yearSel"){ S.year=e.target.value; S.session=""; home(); }
+  else if(e.target.id==="sessSel"){ S.session=e.target.value; }
+  else if(e.target.id==="qCount"){ updateStartBtn(); }
+  else if(e.target.closest("#topicList")){ renderSubTopics(); }
+  else if(e.target.closest("#subTopicList")){ updateStartBtn(); }
+});
+/* -------- Auto-Restore Session -------- */
+(async function boot(){
+  syncStaticUI();
+  const saved=store.get(STORAGE_KEY);
+  if(!saved||!saved.email||!saved.sessionToken) return renderLogin();
+  session={email:saved.email,name:saved.name||saved.email,sessionToken:saved.sessionToken};
+  renderWho(); startHeartbeat(); await loadInitial();
+})();
+</script>
 </body>
 </html>
 
